@@ -14,6 +14,7 @@
 - Große Zahlen in Worten
 - Römische Zahlen
 - Gemischt
+- **Prüfung**: 10 oder 20 gemischte Aufgaben, ein Versuch pro Aufgabe, am Ende Note, Auswertung nach Themen und Liste der Fehler
 
 Für jede richtige Antwort gibt es einen Stern. Die Sterne werden nur im Browser des jeweiligen Geräts gespeichert.
 

@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Mathe-Training Klasse 5</title>
-<meta name="claude:search" content="Eine Übungs-App für Mathe in Klasse 5 mit immer neuen Zufallsaufgaben. Man übt Diagramme lesen, Urliste, Strichliste, Tabelle und Säulen- oder Balkendiagramm, Potenzen, das Zweiersystem, große Zahlen bis Billiarden, Zahlen in Worten und römische Zahlen. Rote, tabletfreundliche Oberfläche auf Karopapier mit Sternen als Belohnung. Ein Lernspiel oder Mathe-Trainer.">
+<meta name="claude:search" content="Eine Übungs-App für Mathe in Klasse 5 mit immer neuen Zufallsaufgaben. Man übt Diagramme lesen, Urliste, Strichliste, Tabelle und Säulen- oder Balkendiagramm, Potenzen, das Zweiersystem, große Zahlen bis Billiarden, Zahlen in Worten und römische Zahlen. Ein Prüfungsmodus stellt gemischte Aufgaben wie in einer Klassenarbeit und gibt am Ende eine Note mit Auswertung. Rote, tabletfreundliche Oberfläche auf Karopapier mit Sternen als Belohnung. Ein Lernspiel oder Mathe-Trainer.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600&family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
@@ -45,6 +45,8 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--red2);outline-o
 .tile .sc{font-size:15px;font-weight:800;color:var(--mute);margin-top:4px}
 .tile.mix{background:var(--red);border-color:var(--red);color:#fff}
 .tile.mix .gly,.tile.mix .sc,.tile.mix small{color:#ffe3e7}
+.tile.ex{background:var(--ink);border-color:var(--ink);color:var(--bg)}
+.tile.ex .gly{color:var(--red)}.tile.ex small,.tile.ex .sc{color:var(--line)}
 </style>
 <main id="home" class="wrap">
 <div class="tiles">
@@ -56,6 +58,7 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--red2);outline-o
 <button type="button" class="tile" data-m="wor"><span class="gly">dreitausend</span><b>Zahlen in Worten</b><small>Große Zahlen lesen und schreiben</small><span class="sc"><span class="star">★</span> <span data-s="wor">0</span></span></button>
 <button type="button" class="tile" data-m="rom"><span class="gly">MMXXVI</span><b>Römische Zahlen</b><small>Arabische in römische Zahlen und umgekehrt</small><span class="sc"><span class="star">★</span> <span data-s="rom">0</span></span></button>
 <button type="button" class="tile mix" data-m="mix"><span class="gly">? ? ?</span><b>Gemischt</b><small>Aufgaben aus allen Themen durcheinander</small><span class="sc"><span class="star">★</span> <span data-s="mix">0</span></span></button>
+<button type="button" class="tile ex" data-m="exam"><span class="gly">Note 1</span><b>Prüfung</b><small>Wie eine Klassenarbeit: ein Versuch pro Aufgabe, am Ende gibt es eine Note</small><span class="sc"><span class="star">★</span> <span data-s="exam">0</span></span></button>
 </div>
 </main>
 
@@ -136,6 +139,9 @@ mark{background:var(--red);color:#fff;border-radius:6px;padding:0 4px}
 .ob.used{border-color:var(--red)}
 .kp{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}
 .kp button{width:66px;height:62px;font-family:Fredoka,sans-serif;font-size:28px;background:var(--bg);border:2px solid var(--line);padding:0}
+.tp{display:grid;grid-template-columns:minmax(0,10em) minmax(0,1fr) 4.5em;gap:10px;align-items:center;margin:6px 0;font-weight:700;font-size:15px}
+.tp .tr{background:var(--bg);border-radius:999px;height:14px;overflow:hidden}.tp .tr i{display:block;height:100%;background:var(--red)}
+.card h3{font-family:Fredoka,sans-serif;font-weight:600;font-size:22px;margin:26px 0 10px}
 .wd{font-size:clamp(20px,3vw,26px);font-weight:800;hyphens:auto;overflow-wrap:anywhere;background:var(--bg);border-radius:14px;padding:12px 16px;margin-bottom:16px}
 </style>
 <main id="play" class="wrap" hidden>
@@ -355,25 +361,63 @@ rom(){
 };
 
 /* ---------- Ablauf ---------- */
-const NAMES={dia:'Diagramme lesen',url:'Urliste → Diagramm',pot:'Potenzen',bin:'Zweiersystem',big:'Große Zahlen',wor:'Zahlen in Worten',rom:'Römische Zahlen',mix:'Gemischt'};
-let cur=null,task=null,tries=0,done=false,streak=0;
+const NAMES={dia:'Diagramme lesen',url:'Urliste → Diagramm',pot:'Potenzen',bin:'Zweiersystem',big:'Große Zahlen',wor:'Zahlen in Worten',rom:'Römische Zahlen',mix:'Gemischt',exam:'Prüfung'};
+let cur=null,task=null,tries=0,done=false,streak=0,ex=null,tmr=null;
+const mmss=s=>`${Math.floor(s/60)}:${String(s%60).padStart(2,'0')}`;
+const stopT=()=>{clearInterval(tmr);tmr=null};
+const startT=()=>{stopT();tmr=setInterval(()=>{if(ex?.phase==='run')$('#streak').textContent='Zeit '+mmss(Math.round((Date.now()-ex.t0)/1000))},1000)};
+const loadH=()=>{try{return JSON.parse(localStorage.getItem('mathe5-pruefungen')||'[]')||[]}catch(e){return []}};
+const saveH=h=>{try{localStorage.setItem('mathe5-pruefungen',JSON.stringify(h))}catch(e){}};
+const grade=p=>p>=92?['1','sehr gut']:p>=81?['2','gut']:p>=67?['3','befriedigend']:p>=50?['4','ausreichend']:p>=30?['5','mangelhaft']:['6','ungenügend'];
 const go=$('#go'),fb=$('#fb'),q=$('#q');
-const upd=()=>{$('#totn').textContent=total();document.querySelectorAll('[data-s]').forEach(e=>e.textContent=st[e.dataset.s]||0);if(cur)$('#mstars').textContent=st[cur]||0;$('#streak').textContent=streak>=2?`Serie: ${streak}`:''};
+const upd=()=>{$('#totn').textContent=total();document.querySelectorAll('[data-s]').forEach(e=>e.textContent=st[e.dataset.s]||0);if(cur)$('#mstars').textContent=st[cur]||0;if(cur!=='exam')$('#streak').textContent=streak>=2?`Serie: ${streak}`:''};
 const award=k=>{st[cur]=(st[cur]||0)+k;save();upd()};
 const lock=()=>q.querySelectorAll('input,button').forEach(e=>e.disabled=true);
 const finish=(msg,k)=>{done=true;streak++;award(k);fb.className='fb ok';fb.innerHTML=msg;fb.hidden=false;go.hidden=false;go.textContent='Nächste Aufgabe';go.focus({preventScroll:true})};
 function next(){
-  const m=cur==='mix'?pick(['dia','pot','bin','big','wor','rom']):cur;
+  const run=ex?.phase==='run',m=run?ex.seq[ex.i]:cur==='mix'?pick(['dia','pot','bin','big','wor','rom']):cur;
   if(cur==='mix')$('#ptitle').textContent='Gemischt · '+NAMES[m];
+  if(run)$('#ptitle').textContent=`Prüfung · Aufgabe ${ex.i+1} von ${ex.n}`;
   task=G[m]();tries=0;done=false;fb.hidden=true;q.innerHTML=task.html;
   if(task.multi){go.hidden=true;task.mount(q,finish)}
-  else{go.hidden=false;go.textContent='Prüfen';task.mount?.(q);
+  else{go.hidden=false;go.textContent=run?(ex.i+1<ex.n?'Weiter':'Prüfung abgeben'):'Prüfen';task.mount?.(q);
     q.querySelectorAll('.ch').forEach(b=>b.onclick=()=>{q.querySelectorAll('.ch').forEach(x=>x.classList.remove('sel'));b.classList.add('sel')});
     const f=q.querySelector('input:not([inputmode=none])');if(f)f.focus({preventScroll:true})}
   upd();
 }
-function open(m){cur=m;streak=0;$('#home').hidden=true;$('#play').hidden=false;$('#ptitle').textContent=NAMES[m];next();window.scrollTo(0,0)}
+function open(m){cur=m;streak=0;$('#home').hidden=true;$('#play').hidden=false;$('#ptitle').textContent=NAMES[m];$('#streak').textContent='';m==='exam'?exIntro():next();window.scrollTo(0,0)}
+function exIntro(){
+  ex={phase:'intro'};stopT();$('#ptitle').textContent='Prüfung';$('#streak').textContent='';fb.hidden=true;go.hidden=false;go.textContent='Prüfung starten';
+  const h=loadH();
+  q.innerHTML=`<p class="kind">Prüfungsmodus</p><p class="qq">Gemischte Aufgaben aus allen Themen, wie in einer Klassenarbeit. Jede Aufgabe hat nur einen Versuch, und ob sie richtig war, siehst du erst am Ende. Dann gibt es eine Note und eine Auswertung.</p><p class="qq" style="margin-bottom:10px">Wie viele Aufgaben?</p>${mc([{v:10,t:'10 Aufgaben'},{v:20,t:'20 Aufgaben'}])}<p class="hint">Urliste → Diagramm kommt in der Prüfung nicht vor, weil man das am besten im Heft zeichnet.</p>`+
+   (h.length?`<h3>Letzte Prüfungen</h3><div class="scroll"><table class="tab"><thead><tr><th>Datum</th><th>Richtig</th><th>Note</th><th>Zeit</th></tr></thead><tbody>${h.slice(0,5).map(r=>`<tr><td>${r.d}</td><td>${r.k} von ${r.n}</td><td>${r.note}</td><td>${mmss(r.t)}</td></tr>`).join('')}</tbody></table></div>`:'');
+  const cs=q.querySelectorAll('.ch');cs.forEach(b=>b.onclick=()=>{cs.forEach(x=>x.classList.remove('sel'));b.classList.add('sel')});cs[0].classList.add('sel');
+}
+const myAns=()=>{const pb=q.querySelector('#pb');if(pb)return pw(pb.value||'?',q.querySelector('#pe').value||'?');const bs=q.querySelector('#bs');if(bs)return `(${bs.textContent})<sub>2</sub>`;
+  const ob=[...q.querySelectorAll('.ob')];if(ob.length)return ob.filter(b=>!b.querySelector('i').hidden).sort((a,b)=>a.querySelector('i').textContent-b.querySelector('i').textContent).map(b=>b.lastChild.textContent).join(' &lt; ');
+  const ch=q.querySelector('.ch.sel');if(ch)return ch.innerHTML;const pe=q.querySelector('.pwin #pe');if(pe)return `10<sup>${pe.value.replace(/[<>&]/g,'')}</sup>`;
+  return [...q.querySelectorAll('input')].map(i=>i.value.trim().replace(/[<>&]/g,'')).filter(Boolean).join(' / ')};
+function exGo(){
+  if(ex.phase==='intro'){const n=+(mcVal(q)||10),mods=['dia','pot','bin','big','wor','rom'];let seq=[];while(seq.length<n)seq=seq.concat(shuf(mods));ex={phase:'run',n,i:0,seq:seq.slice(0,n),res:[],t0:Date.now()};startT();next();window.scrollTo(0,0);return}
+  if(ex.phase==='run'){const r=task.check(q);if(r===null){fb.hidden=false;fb.className='fb no';fb.innerHTML='Bitte gib zuerst eine Antwort ein.';return}
+    const frage=[...q.querySelectorAll('.qq,.big,.wd')].map(e=>e.innerHTML).join(' ');
+    ex.res.push({m:ex.seq[ex.i],ok:r.ok,sol:r.sol,frage,dein:myAns()});ex.i++;ex.i<ex.n?next():exResult();window.scrollTo(0,0);return}
+  exIntro();window.scrollTo(0,0);
+}
+function exResult(){
+  stopT();const n=ex.n,k=ex.res.filter(r=>r.ok).length,p=Math.round(k/n*100),t=Math.round((Date.now()-ex.t0)/1000),[note,nw]=grade(p);ex.phase='done';
+  const d=new Date(),h=loadH();h.unshift({d:`${d.getDate()}.${d.getMonth()+1}.${d.getFullYear()}`,n,k,note,t});saveH(h.slice(0,20));
+  if(k)award(k);
+  const by=['dia','pot','bin','big','wor','rom'].map(m=>{const rs=ex.res.filter(r=>r.m===m);return {m,a:rs.length,k:rs.filter(r=>r.ok).length}}).filter(x=>x.a);
+  const wrong=ex.res.map((r,i)=>({...r,i})).filter(r=>!r.ok);
+  $('#ptitle').textContent='Prüfung · Ergebnis';$('#streak').textContent='Zeit '+mmss(t);fb.hidden=true;go.textContent='Neue Prüfung';
+  q.innerHTML=`<p class="kind">Ergebnis</p><p class="big">Note ${note} <span style="font-size:.5em;color:var(--mute)">${nw}</span></p><p class="qq">${k} von ${n} Aufgaben richtig (${p} %) · Zeit ${mmss(t)} · <span class="star">★</span> +${k}</p>`+
+   `<h3>Nach Themen</h3>${by.map(x=>`<div class="tp"><span>${NAMES[x.m]}</span><span class="tr"><i style="width:${x.k/x.a*100}%"></i></span><span>${x.k} von ${x.a}</span></div>`).join('')}`+
+   (wrong.length?`<h3>Das war falsch</h3><div class="scroll"><table class="tab"><thead><tr><th>Nr.</th><th>Aufgabe</th><th>Deine Antwort</th><th>Richtig</th></tr></thead><tbody>${wrong.map(r=>`<tr><td>${r.i+1}</td><td><small style="color:var(--mute)">${NAMES[r.m]}</small><br>${r.frage}</td><td>${r.dein}</td><td>${r.sol}</td></tr>`).join('')}</tbody></table></div>`:'<h3>Alles richtig – super!</h3>')+
+   '<p class="hint">Die Notengrenzen sind ein Richtwert (ab 92 % eine 1, ab 81 % eine 2, ab 67 % eine 3, ab 50 % eine 4, ab 30 % eine 5). Jede Schule rechnet etwas anders.</p>';
+}
 go.onclick=()=>{
+  if(cur==='exam'){exGo();return}
   if(done){next();window.scrollTo(0,0);return}
   const r=task.check(q);fb.hidden=false;
   if(r===null){fb.className='fb no';fb.innerHTML='Bitte gib zuerst eine Antwort ein.';return}
@@ -382,7 +426,7 @@ go.onclick=()=>{
   else{done=true;streak=0;fb.className='fb no';fb.innerHTML=`<b>Leider falsch.</b> Richtig ist: ${r.sol}`;lock();upd()}
   go.textContent=done?'Nächste Aufgabe':'Prüfen';
 };
-$('#back').onclick=()=>{cur=null;$('#play').hidden=true;$('#home').hidden=false;upd();window.scrollTo(0,0)};
+$('#back').onclick=()=>{stopT();ex=null;cur=null;$('#play').hidden=true;$('#home').hidden=false;upd();window.scrollTo(0,0)};
 document.querySelectorAll('.tile').forEach(t=>t.onclick=()=>open(t.dataset.m));
 document.addEventListener('keydown',e=>{if(e.key!=='Enter'||$('#play').hidden||e.target.tagName==='BUTTON')return;const b=task?.multi&&!done?q.querySelector('.pri'):go;if(b&&!b.hidden){e.preventDefault();b.click()}});
 upd();
