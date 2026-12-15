@@ -18,4 +18,11 @@
 
 Für jede richtige Antwort gibt es einen Stern. Wie in der Englisch-App gibt es außerdem eine Tage-Serie mit Streak-Freeze und 24 Abzeichen (Sterne, Themen, Aufgaben am Stück, Tage-Serie, fleißiger Tag, Prüfungsnoten) mit Konfetti und Ton, wenn ein neues dazukommt. Alles wird nur im Browser des jeweiligen Geräts gespeichert.
 
-Die ganze App steckt in einer einzigen Datei: `index.html`.
+## Als App auf dem Tablet
+
+Die Seite lässt sich wie eine App auf den Home-Bildschirm legen und funktioniert danach auch offline.
+
+- **iPad (Safari):** Teilen-Symbol → „Zum Home-Bildschirm“
+- **Android (Chrome):** Menü ⋮ → „Zum Startbildschirm hinzufügen“ bzw. „App installieren“
+
+Die App steckt in `index.html`; dazu kommen `manifest.webmanifest`, `sw.js` (Offline-Speicher) und die Icons.

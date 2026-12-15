@@ -5,6 +5,14 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Mathe-Training Klasse 5</title>
 <meta name="claude:search" content="Eine Übungs-App für Mathe in Klasse 5 mit immer neuen Zufallsaufgaben. Man übt Diagramme lesen, Urliste, Strichliste, Tabelle und Säulen- oder Balkendiagramm, Potenzen, das Zweiersystem, große Zahlen bis Billiarden, Zahlen in Worten und römische Zahlen. Ein Prüfungsmodus stellt gemischte Aufgaben wie in einer Klassenarbeit und gibt am Ende eine Note mit Auswertung. Rote, tabletfreundliche Oberfläche auf Karopapier mit Sternen, Tage-Serie und Abzeichen mit Konfetti als Belohnung. Ein Lernspiel oder Mathe-Trainer.">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Mathe 5">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="theme-color" content="#d7263d">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="icon" href="icon-192.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600&family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
@@ -511,6 +519,7 @@ $('#bBack').onclick=()=>{$('#bview').hidden=true;$('#home').hidden=false;upd();w
 document.querySelectorAll('.tile').forEach(t=>t.onclick=()=>open(t.dataset.m));
 document.addEventListener('keydown',e=>{if(e.key!=='Enter'||$('#play').hidden||e.target.tagName==='BUTTON')return;const b=task?.multi&&!done?q.querySelector('.pri'):go;if(b&&!b.hidden){e.preventDefault();b.click()}});
 upd();
+if('serviceWorker' in navigator&&/github\.io$/.test(location.hostname)){try{navigator.serviceWorker.register('sw.js').catch(()=>{})}catch(e){}}
 }
 </script>
 </body>
