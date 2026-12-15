@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Mathe-Training Klasse 5</title>
-<meta name="claude:search" content="Eine Übungs-App für Mathe in Klasse 5 mit immer neuen Zufallsaufgaben. Man übt Diagramme lesen, Urliste, Strichliste, Tabelle und Säulen- oder Balkendiagramm, Potenzen, das Zweiersystem, große Zahlen bis Billiarden, Zahlen in Worten und römische Zahlen. Ein Prüfungsmodus stellt gemischte Aufgaben wie in einer Klassenarbeit und gibt am Ende eine Note mit Auswertung. Rote, tabletfreundliche Oberfläche auf Karopapier mit Sternen und Abzeichen als Belohnung. Ein Lernspiel oder Mathe-Trainer.">
+<meta name="claude:search" content="Eine Übungs-App für Mathe in Klasse 5 mit immer neuen Zufallsaufgaben. Man übt Diagramme lesen, Urliste, Strichliste, Tabelle und Säulen- oder Balkendiagramm, Potenzen, das Zweiersystem, große Zahlen bis Billiarden, Zahlen in Worten und römische Zahlen. Ein Prüfungsmodus stellt gemischte Aufgaben wie in einer Klassenarbeit und gibt am Ende eine Note mit Auswertung. Rote, tabletfreundliche Oberfläche auf Karopapier mit Sternen, Tage-Serie und Abzeichen mit Konfetti als Belohnung. Ein Lernspiel oder Mathe-Trainer.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600&family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
@@ -47,21 +47,22 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--red2);outline-o
 .tile.mix .gly,.tile.mix .sc,.tile.mix small{color:#ffe3e7}
 .tile.ex{background:var(--ink);border-color:var(--ink);color:var(--bg)}
 .tile.ex .gly{color:var(--red)}
-.bh{font-size:clamp(26px,3.5vw,34px);margin:40px 0 14px}.bh span{font-size:.6em;color:var(--mute)}
-.badges{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(160px,100%),1fr));gap:12px}
-.bd{background:var(--paper);border:2px solid var(--line);border-radius:20px;padding:16px 12px;display:grid;justify-items:center;align-content:start;text-align:center;gap:4px}
-.md{width:68px;height:68px;flex:none;border-radius:50%;display:grid;place-items:center;font-family:Fredoka,sans-serif;font-weight:600;font-size:21px;line-height:1;background:var(--bg);color:var(--mute);border:3px dashed var(--line);margin-bottom:6px}
-.md svg{width:34px;height:auto}
-.bd.ok .md,.toast .md{background:var(--red);color:#fff;border:3px solid #f5b700;box-shadow:0 0 0 4px var(--nobg)}
-.bd b{font-size:16px;line-height:1.2}.bd:not(.ok) b{color:var(--mute)}
-.bd small{font-size:13px;color:var(--mute);line-height:1.3}
-.pr{width:100%;height:8px;background:var(--bg);border-radius:9px;overflow:hidden;margin-top:6px}.pr i{display:block;height:100%;background:var(--red)}
-.toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 22px 10px 10px;border-radius:999px;display:flex;gap:14px;align-items:center;font-weight:800;z-index:9;max-width:calc(100% - 32px);box-shadow:0 10px 30px rgba(0,0,0,.25);animation:pop .4s}
-.toast[hidden]{display:none}
-.toast .md{width:52px;height:52px;margin:0;font-size:17px}.toast small{display:block;font-weight:700;opacity:.75}
-@keyframes pop{from{transform:translate(-50%,30px);opacity:0}}.tile.ex small,.tile.ex .sc{color:var(--line)}
+.stats{display:flex;gap:10px;flex-wrap:wrap;margin:0 0 18px}
+.stats>*{display:flex;align-items:center;gap:8px;background:var(--paper);border:2px solid var(--line);border-radius:16px;padding:8px 16px;font-size:17px;min-height:56px;color:var(--ink);text-align:left;line-height:1.2}
+.stats b{font:600 24px Fredoka,sans-serif}.stats small{color:var(--mute);font-size:13px}
+#bBadges:hover{border-color:var(--red)}
+.sub{color:var(--mute);font-weight:700;margin:-6px 0 16px}
+.bgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(160px,100%),1fr));gap:12px}
+.bdg{background:var(--paper);border:2px solid var(--line);border-radius:18px;padding:16px 12px;text-align:center}
+.bdg .ic{font-size:42px;line-height:1.2}.bdg h4{margin:6px 0 2px;font-size:16px;line-height:1.2}.bdg p{margin:0;font-size:13px;color:var(--mute);line-height:1.3}
+.bdg.off{opacity:.45;filter:grayscale(1)}
+.pbar{height:8px;background:var(--bg);border-radius:9px;overflow:hidden;margin-top:8px}.pbar i{display:block;height:100%;background:var(--red)}
+#toast{position:fixed;left:50%;bottom:24px;transform:translate(-50%,140%);opacity:0;background:var(--ink);color:var(--bg);padding:14px 22px;border-radius:16px;font-weight:800;font-size:17px;z-index:50;max-width:calc(100% - 32px);box-shadow:0 10px 30px rgba(0,0,0,.25);transition:transform .35s,opacity .35s;pointer-events:none}
+#toast.on{transform:translate(-50%,0);opacity:1}
+#confetti{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:60;display:none}.tile.ex small,.tile.ex .sc{color:var(--line)}
 </style>
 <main id="home" class="wrap">
+<div class="stats" id="stats"></div>
 <div class="tiles">
 <button type="button" class="tile" data-m="dia"><span class="gly"><svg viewBox="0 0 60 40" aria-hidden="true"><rect x="4" y="18" width="10" height="22" fill="currentColor"/><rect x="18" y="6" width="10" height="34" fill="currentColor"/><rect x="32" y="24" width="10" height="16" fill="currentColor"/><rect x="46" y="12" width="10" height="28" fill="currentColor"/></svg></span><b>Diagramme lesen</b><small>Informationen aus Säulen- und Balkendiagrammen</small><span class="sc"><span class="star">★</span> <span data-s="dia">0</span></span></button>
 <button type="button" class="tile" data-m="url"><span class="gly"><svg viewBox="0 0 60 40" aria-hidden="true" stroke="currentColor" stroke-width="4" stroke-linecap="round"><line x1="10" y1="6" x2="10" y2="34"/><line x1="20" y1="6" x2="20" y2="34"/><line x1="30" y1="6" x2="30" y2="34"/><line x1="40" y1="6" x2="40" y2="34"/><line x1="4" y1="30" x2="48" y2="10"/></svg></span><b>Urliste → Diagramm</b><small>Strichliste, Tabelle und Diagramm selbst zeichnen</small><span class="sc"><span class="star">★</span> <span data-s="url">0</span></span></button>
@@ -73,8 +74,11 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--red2);outline-o
 <button type="button" class="tile mix" data-m="mix"><span class="gly">? ? ?</span><b>Gemischt</b><small>Aufgaben aus allen Themen durcheinander</small><span class="sc"><span class="star">★</span> <span data-s="mix">0</span></span></button>
 <button type="button" class="tile ex" data-m="exam"><span class="gly">Note 1</span><b>Prüfung</b><small>Wie eine Klassenarbeit: ein Versuch pro Aufgabe, am Ende gibt es eine Note</small><span class="sc"><span class="star">★</span> <span data-s="exam">0</span></span></button>
 </div>
-<h2 class="bh">Abzeichen <span id="bcount"></span></h2>
-<div class="badges" id="badges"></div>
+</main>
+<main id="bview" class="wrap" hidden>
+<div class="bar"><button type="button" id="bBack" class="ghost">‹ Übersicht</button><h2>Abzeichen</h2></div>
+<p class="sub" id="bSum"></p>
+<div class="bgrid" id="bGrid"></div>
 </main>
 
 <style>
@@ -164,7 +168,7 @@ mark{background:var(--red);color:#fff;border-radius:6px;padding:0 4px}
 <div class="card"><div id="q"></div><div id="fb" class="fb" hidden></div><div class="acts"><button type="button" id="go" class="pri">Prüfen</button></div></div>
 </main>
 
-<div id="toast" class="toast" hidden></div>
+<div id="toast" role="status"></div><canvas id="confetti"></canvas>
 <script>
 {
 const $=s=>document.querySelector(s);
@@ -386,42 +390,69 @@ const loadH=()=>{try{return JSON.parse(localStorage.getItem('mathe5-pruefungen')
 const saveH=h=>{try{localStorage.setItem('mathe5-pruefungen',JSON.stringify(h))}catch(e){}};
 let stats={};try{stats=JSON.parse(localStorage.getItem('mathe5-stats')||'{}')||{}}catch(e){stats={}}
 const saveS=()=>{try{localStorage.setItem('mathe5-stats',JSON.stringify(stats))}catch(e){}};
-const BARS='<svg viewBox="0 0 40 30" aria-hidden="true"><rect x="2" y="14" width="8" height="16" fill="currentColor"/><rect x="16" y="4" width="8" height="26" fill="currentColor"/><rect x="30" y="18" width="8" height="12" fill="currentColor"/></svg>';
-const TALLY='<svg viewBox="0 0 40 30" aria-hidden="true" stroke="currentColor" stroke-width="3.5" stroke-linecap="round"><line x1="8" y1="3" x2="8" y2="27"/><line x1="16" y1="3" x2="16" y2="27"/><line x1="24" y1="3" x2="24" y2="27"/><line x1="32" y1="3" x2="32" y2="27"/><line x1="3" y1="24" x2="37" y2="7"/></svg>';
-const ex1=f=>loadH().some(f)?1:0;
-const BADGES=[
-{id:'s1',g:'★',n:'Erster Stern',d:'Den ersten Stern verdient',c:()=>total(),z:1},
-{id:'s50',g:'50',n:'Sternsammler',d:'50 Sterne gesammelt',c:()=>total(),z:50},
-{id:'s200',g:'200',n:'Sternen-Profi',d:'200 Sterne gesammelt',c:()=>total(),z:200},
-{id:'s500',g:'500',n:'Sternen-König',d:'500 Sterne gesammelt',c:()=>total(),z:500},
-{id:'dia',g:BARS,n:'Diagramm-Detektiv',d:'25 Diagramme richtig gelesen',c:()=>st.dia||0,z:25},
-{id:'url',g:TALLY,n:'Zeichen-Meister',d:'5 Diagramme selbst gezeichnet',c:()=>Math.floor((st.url||0)/3),z:5},
-{id:'pot',g:'<span>2<sup style="font-size:.6em">5</sup></span>',n:'Potenz-Power',d:'25 Potenz-Aufgaben richtig',c:()=>st.pot||0,z:25},
-{id:'bin',g:'1011',n:'Binär-Profi',d:'25 Aufgaben im Zweiersystem richtig',c:()=>st.bin||0,z:25},
-{id:'big',g:'Mrd',n:'Zahlen-Riese',d:'25 Aufgaben mit großen Zahlen richtig',c:()=>st.big||0,z:25},
-{id:'wor',g:'Aa',n:'Wortkünstler',d:'25 Zahlen in Worten richtig',c:()=>st.wor||0,z:25},
-{id:'rom',g:'XXV',n:'Römer-Profi',d:'25 römische Zahlen richtig',c:()=>st.rom||0,z:25},
-{id:'all',g:'7/7',n:'Allrounder',d:'In allen 7 Themen mindestens 5 Sterne',c:()=>['dia','url','pot','bin','big','wor','rom'].filter(m=>(st[m]||0)>=5).length,z:7},
-{id:'r10',g:'10×',n:'Serie 10',d:'10 Aufgaben hintereinander richtig',c:()=>stats.best||0,z:10},
-{id:'r25',g:'25×',n:'Serie 25',d:'25 Aufgaben hintereinander richtig',c:()=>stats.best||0,z:25},
-{id:'e1',g:'1.',n:'Erste Prüfung',d:'Eine Prüfung geschrieben',c:()=>loadH().length,z:1},
-{id:'e4',g:'4',n:'Bestanden',d:'Eine Prüfung mit Note 4 oder besser',c:()=>ex1(r=>+r.note<=4),z:1},
-{id:'e2',g:'2',n:'Richtig gut',d:'Eine Prüfung mit Note 2 oder besser',c:()=>ex1(r=>+r.note<=2),z:1},
-{id:'eone',g:'1',n:'Einser-Kandidat',d:'Eine Prüfung mit Note 1',c:()=>ex1(r=>r.note==='1'),z:1},
-{id:'e20',g:'20/20',n:'Fehlerfrei',d:'Eine Prüfung mit 20 Aufgaben ohne Fehler',c:()=>ex1(r=>r.n===20&&r.k===20),z:1}
-];
-const earned=()=>BADGES.filter(b=>b.c()>=b.z).map(b=>b.id);
-if(!Array.isArray(stats.seen)){stats.seen=earned();saveS()}
-let tt=null;
-const toast=b=>{const t=$('#toast');t.innerHTML=`<span class="md">${b.g}</span><span>Neues Abzeichen: ${b.n}<small>${b.d}</small></span>`;t.hidden=false;t.style.animation='none';void t.offsetWidth;t.style.animation='';clearTimeout(tt);tt=setTimeout(()=>t.hidden=true,4000)};
-const checkNew=()=>{const nw=earned().filter(id=>!stats.seen.includes(id));if(!nw.length)return;stats.seen=stats.seen.concat(nw);saveS();toast(BADGES.find(b=>b.id===nw[nw.length-1]))};
-const renderB=()=>{const e=earned();$('#bcount').textContent=`${e.length} von ${BADGES.length}`;$('#badges').innerHTML=BADGES.map(b=>{const c=Math.min(b.c(),b.z),ok=c>=b.z;return `<div class="bd${ok?' ok':''}"><span class="md">${b.g}</span><b>${b.n}</b><small>${b.d}</small>${ok||b.z===1?'':`<span class="pr"><i style="width:${c/b.z*100}%"></i></span><small>${c} von ${b.z}</small>`}</div>`}).join('')};
+stats.days=stats.days||{};
+const p2=n=>String(n).padStart(2,'0'),iso=x=>`${x.getFullYear()}-${p2(x.getMonth()+1)}-${p2(x.getDate())}`;
+const today=()=>iso(new Date());
+const dAdd=(s,n)=>{const [y,m,d]=s.split('-').map(Number);return iso(new Date(y,m-1,d+n))};
+const dDiff=(a,b)=>{const u=s=>{const [y,m,d]=s.split('-').map(Number);return Date.UTC(y,m-1,d)};return Math.round((u(b)-u(a))/864e5)};
+const dNice=s=>{const [y,m,d]=s.split('-');return `${+d}.${+m}.${y}`};
+/* ---------- Motivation: Serie, Abzeichen, Feiern (wie in der Englisch-App) ---------- */
+let toastT=0,toastQ=[];
+function toast(m){toastQ.push(m);if(toastQ.length===1)toastNext()}
+function toastNext(){if(!toastQ.length)return;const t=$('#toast');t.textContent=toastQ[0];t.classList.add('on');clearTimeout(toastT);toastT=setTimeout(()=>{t.classList.remove('on');setTimeout(()=>{toastQ.shift();toastNext()},400)},2800)}
+function chime(){try{const A=window.AudioContext||window.webkitAudioContext;if(!A)return;const a=chime.ctx||(chime.ctx=new A());[523.25,659.25,783.99,1046.5].forEach((f,i)=>{const o=a.createOscillator(),g=a.createGain();o.type='triangle';o.frequency.value=f;const t0=a.currentTime+i*.11;g.gain.setValueAtTime(0,t0);g.gain.linearRampToValueAtTime(.18,t0+.02);g.gain.exponentialRampToValueAtTime(.001,t0+.5);o.connect(g);g.connect(a.destination);o.start(t0);o.stop(t0+.55)})}catch(e){}}
+function confetti(){if(window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches)return;const c=$('#confetti'),x=c.getContext('2d');c.style.display='block';
+  const W=c.width=innerWidth,H=c.height=innerHeight,cols=['#d7263d','#f5b700','#1a5fb4','#2e9e5b','#8e5bd8','#19a3c4'];
+  const P=Array.from({length:150},()=>({x:W/2+(Math.random()-.5)*W*.3,y:H*.35,vx:(Math.random()-.5)*14,vy:-Math.random()*14-4,r:Math.random()*6+4,c:cols[Math.random()*cols.length|0],a:Math.random()*6,va:(Math.random()-.5)*.4}));
+  const t0=performance.now();(function f(t){const k=(t-t0)/2400;x.clearRect(0,0,W,H);for(const p of P){p.vy+=.35;p.vx*=.99;p.x+=p.vx;p.y+=p.vy;p.a+=p.va;x.save();x.globalAlpha=Math.max(0,1-k);x.translate(p.x,p.y);x.rotate(p.a);x.fillStyle=p.c;x.fillRect(-p.r/2,-p.r/4,p.r,p.r/2);x.restore()}
+    if(k<1)requestAnimationFrame(f);else{x.clearRect(0,0,W,H);c.style.display='none'}})(t0)}
+const active=d=>(stats.days[d]||0)>0;
+const FRZMAX=2;
+function initStreak(){const t=today();let d=active(t)?t:dAdd(t,-1),n=0;while(active(d)){n++;d=dAdd(d,-1)}const ds=Object.keys(stats.days).filter(active).sort();stats.streak={n,best:n,last:ds.length?ds[ds.length-1]:null,frz:1}}
+function giveFreeze(why){const S=stats.streak;if(!S||S.frz>=FRZMAX)return;S.frz++;saveS();toast(`❄️ Streak-Freeze gewonnen: ${why}`)}
+function updateStreak(){if(!stats.streak)initStreak();const S=stats.streak,t=today();
+  if(S.last&&S.n>0){const miss=dDiff(S.last,t)-1;
+    if(miss>0){if(S.frz>=miss){S.frz-=miss;S.last=dAdd(t,-1);toast(miss===1?'❄️ Ein Streak-Freeze hat deine Serie gerettet!':`❄️ ${miss} Streak-Freezes haben deine Serie gerettet!`)}
+      else{const old=S.n;S.n=0;S.last=dAdd(t,-1);if(old>1)toast(`Deine Serie von ${old} Tagen ist gerissen. Heute fängt eine neue an!`)}}}
+  if(active(t)&&S.last!==t){S.n=(S.last===dAdd(t,-1)||S.n===0)?S.n+1:1;S.last=t;S.best=Math.max(S.best||0,S.n);if(S.n%7===0)giveFreeze(`${S.n} Tage Serie`)}
+  saveS();return S}
+const act=()=>{const t=today();stats.days[t]=(stats.days[t]||0)+1;updateStreak()};
+const exBest=()=>{const h=loadH();return h.length?Math.min(...h.map(r=>+r.note)):9};
+function BADGES(){const T=total(),sk=(stats.streak||{}).best||0,rb=stats.best||0,b=exBest(),h=loadH(),dmax=Math.max(0,...Object.values(stats.days));
+  const L=[['start','🚀','Los geht’s','den ersten Stern verdient',T,1],
+  ['s50','⭐','50 Sterne','50 Sterne gesammelt',T,50],['s200','🌟','200 Sterne','200 Sterne gesammelt',T,200],['s500','👑','Sternen-König','500 Sterne gesammelt',T,500],
+  ['dia','📊','Diagramm-Detektiv','25 Diagramme richtig gelesen',st.dia||0,25],
+  ['url','✏️','Zeichen-Meister','5 Diagramme selbst gezeichnet',Math.floor((st.url||0)/3),5],
+  ['pot','💥','Potenz-Power','25 Potenz-Aufgaben richtig',st.pot||0,25],
+  ['bin','🤖','Binär-Profi','25 Aufgaben im Zweiersystem richtig',st.bin||0,25],
+  ['big','🐘','Zahlen-Riese','25 Aufgaben mit großen Zahlen richtig',st.big||0,25],
+  ['wor','🔤','Wortkünstler','25 Zahlen in Worten richtig',st.wor||0,25],
+  ['rom','🏛️','Römer-Profi','25 römische Zahlen richtig',st.rom||0,25],
+  ['all','🧩','Allrounder','in allen 7 Themen mindestens 5 Sterne',['dia','url','pot','bin','big','wor','rom'].filter(m=>(st[m]||0)>=5).length,7],
+  ['r10','⚡','10 am Stück','10 Aufgaben hintereinander richtig',rb,10],['r25','☄️','25 am Stück','25 Aufgaben hintereinander richtig',rb,25],
+  ['st3','🔥','3 Tage Serie','3 Tage hintereinander geübt',sk,3],['st7','🔥','7 Tage Serie','eine Woche hintereinander',sk,7],['st14','🌟','14 Tage Serie','zwei Wochen hintereinander',sk,14],['st30','🏆','30 Tage Serie','einen Monat hintereinander',sk,30],
+  ['d50','💪','Fleißiger Tag','50 Aufgaben an einem Tag',dmax,50],
+  ['e1','📝','Erste Prüfung','eine Prüfung geschrieben',h.length,1],['e4','✅','Bestanden','Prüfung mit Note 4 oder besser',b<=4?1:0,1],
+  ['e2','🎯','Gut vorbereitet','Prüfung mit Note 2 oder besser',b<=2?1:0,1],['eone','🥇','Volltreffer','Prüfung mit Note 1',b<=1?1:0,1],
+  ['e20','💯','Fehlerfrei','Prüfung mit 20 Aufgaben ohne Fehler',h.some(r=>r.n===20&&r.k===20)?1:0,1]];
+  return L.map(([id,ic,name,desc,v,goal])=>({id,ic,name,desc,v:Math.min(v,goal),goal,got:!!stats.badges[id]||v>=goal}))}
+function checkBadges(){const nw=[];for(const b of BADGES())if(b.got&&!stats.badges[b.id]){stats.badges[b.id]=today();nw.push(b)}if(nw.length)saveS();return nw}
+if(!stats.badges){stats.badges={};checkBadges()}
+function cele(){const nb=checkBadges();if(nb.length){confetti();chime();nb.forEach(b=>toast(`${b.ic} Neues Abzeichen: ${b.name}`))}}
+function renderStats(){const S=updateStreak(),td=active(today()),bs=BADGES(),got=bs.filter(b=>b.got).length;
+  $('#stats').innerHTML=`<div>🔥 <b>${S.n}</b> <span>${S.n===1?'Tag':'Tage'} Serie<br><small>${td?'heute schon geübt':S.n?'heute noch üben!':'heute anfangen!'}</small></span></div>
+  <div title="Streak-Freeze">❄️ <b>${S.frz}</b> <span>Freeze<br><small>${S.frz?'rettet einen verpassten Tag':'gewinnen: 7 Tage Serie oder Prüfung Note 1–2'}</small></span></div>
+  <button type="button" id="bBadges">🏅 <b>${got}</b> <span>von ${bs.length} Abzeichen</span></button>`;
+  $('#bBadges').onclick=renderBadges}
+function renderBadges(){const bs=BADGES(),got=bs.filter(b=>b.got).length;$('#bSum').textContent=`${got} von ${bs.length} Abzeichen gesammelt`;
+  $('#bGrid').innerHTML=bs.map(b=>`<div class="bdg${b.got?'':' off'}"><div class="ic">${b.ic}</div><h4>${b.name}</h4><p>${b.desc}</p>${b.got?`<p>${stats.badges[b.id]?dNice(stats.badges[b.id]):''}</p>`:b.goal>1?`<div class="pbar"><i style="width:${Math.round(b.v/b.goal*100)}%"></i></div><p>${b.v} / ${b.goal}</p>`:''}</div>`).join('');
+  $('#home').hidden=true;$('#bview').hidden=false;window.scrollTo(0,0)}
 const grade=p=>p>=92?['1','sehr gut']:p>=81?['2','gut']:p>=67?['3','befriedigend']:p>=50?['4','ausreichend']:p>=30?['5','mangelhaft']:['6','ungenügend'];
 const go=$('#go'),fb=$('#fb'),q=$('#q');
-const upd=()=>{renderB();$('#totn').textContent=total();document.querySelectorAll('[data-s]').forEach(e=>e.textContent=st[e.dataset.s]||0);if(cur)$('#mstars').textContent=st[cur]||0;if(cur!=='exam')$('#streak').textContent=streak>=2?`Serie: ${streak}`:''};
-const award=k=>{st[cur]=(st[cur]||0)+k;if(cur!=='exam'&&streak>(stats.best||0)){stats.best=streak;saveS()}save();upd();checkNew()};
+const upd=()=>{if(!$('#home').hidden)renderStats();$('#totn').textContent=total();document.querySelectorAll('[data-s]').forEach(e=>e.textContent=st[e.dataset.s]||0);if(cur)$('#mstars').textContent=st[cur]||0;if(cur!=='exam')$('#streak').textContent=streak>=2?`Serie: ${streak}`:''};
+const award=k=>{st[cur]=(st[cur]||0)+k;if(cur!=='exam'&&streak>(stats.best||0)){stats.best=streak;saveS()}save();upd();cele()};
 const lock=()=>q.querySelectorAll('input,button').forEach(e=>e.disabled=true);
-const finish=(msg,k)=>{done=true;streak++;award(k);fb.className='fb ok';fb.innerHTML=msg;fb.hidden=false;go.hidden=false;go.textContent='Nächste Aufgabe';go.focus({preventScroll:true})};
+const finish=(msg,k)=>{done=true;streak++;act();award(k);fb.className='fb ok';fb.innerHTML=msg;fb.hidden=false;go.hidden=false;go.textContent='Nächste Aufgabe';go.focus({preventScroll:true})};
 function next(){
   const run=ex?.phase==='run',m=run?ex.seq[ex.i]:cur==='mix'?pick(['dia','pot','bin','big','wor','rom']):cur;
   if(cur==='mix')$('#ptitle').textContent='Gemischt · '+NAMES[m];
@@ -449,13 +480,14 @@ function exGo(){
   if(ex.phase==='intro'){const n=+(mcVal(q)||10),mods=['dia','pot','bin','big','wor','rom'];let seq=[];while(seq.length<n)seq=seq.concat(shuf(mods));ex={phase:'run',n,i:0,seq:seq.slice(0,n),res:[],t0:Date.now()};startT();next();window.scrollTo(0,0);return}
   if(ex.phase==='run'){const r=task.check(q);if(r===null){fb.hidden=false;fb.className='fb no';fb.innerHTML='Bitte gib zuerst eine Antwort ein.';return}
     const frage=[...q.querySelectorAll('.qq,.big,.wd')].map(e=>e.innerHTML).join(' ');
-    ex.res.push({m:ex.seq[ex.i],ok:r.ok,sol:r.sol,frage,dein:myAns()});ex.i++;ex.i<ex.n?next():exResult();window.scrollTo(0,0);return}
+    act();ex.res.push({m:ex.seq[ex.i],ok:r.ok,sol:r.sol,frage,dein:myAns()});ex.i++;ex.i<ex.n?next():exResult();window.scrollTo(0,0);return}
   exIntro();window.scrollTo(0,0);
 }
 function exResult(){
   stopT();const n=ex.n,k=ex.res.filter(r=>r.ok).length,p=Math.round(k/n*100),t=Math.round((Date.now()-ex.t0)/1000),[note,nw]=grade(p);ex.phase='done';
   const d=new Date(),h=loadH();h.unshift({d:`${d.getDate()}.${d.getMonth()+1}.${d.getFullYear()}`,n,k,note,t});saveH(h.slice(0,20));
-  if(k)award(k);else{upd();checkNew()}
+  if(+note<=2)giveFreeze(`Prüfung mit Note ${note}`);
+  if(k)award(k);else{upd();cele()}
   const by=['dia','pot','bin','big','wor','rom'].map(m=>{const rs=ex.res.filter(r=>r.m===m);return {m,a:rs.length,k:rs.filter(r=>r.ok).length}}).filter(x=>x.a);
   const wrong=ex.res.map((r,i)=>({...r,i})).filter(r=>!r.ok);
   $('#ptitle').textContent='Prüfung · Ergebnis';$('#streak').textContent='Zeit '+mmss(t);fb.hidden=true;go.textContent='Neue Prüfung';
@@ -469,12 +501,13 @@ go.onclick=()=>{
   if(done){next();window.scrollTo(0,0);return}
   const r=task.check(q);fb.hidden=false;
   if(r===null){fb.className='fb no';fb.innerHTML='Bitte gib zuerst eine Antwort ein.';return}
-  if(r.ok){done=true;streak++;fb.className='fb ok';fb.innerHTML=`<b>Richtig!</b> <span class="star">★</span> +1${streak>0&&streak%5===0?` · Super, ${streak} richtig hintereinander!`:''}`;award(1);lock()}
+  if(r.ok){done=true;streak++;act();fb.className='fb ok';fb.innerHTML=`<b>Richtig!</b> <span class="star">★</span> +1${streak>0&&streak%5===0?` · Super, ${streak} richtig hintereinander!`:''}`;award(1);lock()}
   else if(tries===0){tries=1;fb.className='fb no';fb.innerHTML='<b>Noch nicht ganz.</b> Schau nochmal genau hin und versuch es noch einmal.'}
-  else{done=true;streak=0;fb.className='fb no';fb.innerHTML=`<b>Leider falsch.</b> Richtig ist: ${r.sol}`;lock();upd()}
+  else{done=true;streak=0;act();fb.className='fb no';fb.innerHTML=`<b>Leider falsch.</b> Richtig ist: ${r.sol}`;lock();upd();cele()}
   go.textContent=done?'Nächste Aufgabe':'Prüfen';
 };
 $('#back').onclick=()=>{stopT();ex=null;cur=null;$('#play').hidden=true;$('#home').hidden=false;upd();window.scrollTo(0,0)};
+$('#bBack').onclick=()=>{$('#bview').hidden=true;$('#home').hidden=false;upd();window.scrollTo(0,0)};
 document.querySelectorAll('.tile').forEach(t=>t.onclick=()=>open(t.dataset.m));
 document.addEventListener('keydown',e=>{if(e.key!=='Enter'||$('#play').hidden||e.target.tagName==='BUTTON')return;const b=task?.multi&&!done?q.querySelector('.pri'):go;if(b&&!b.hidden){e.preventDefault();b.click()}});
 upd();
