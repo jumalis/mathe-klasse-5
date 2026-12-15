@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Mathe-Training Klasse 5</title>
-<meta name="claude:search" content="Eine Übungs-App für Mathe in Klasse 5 mit immer neuen Zufallsaufgaben. Man übt Diagramme lesen, Urliste, Strichliste, Tabelle und Säulen- oder Balkendiagramm, Potenzen, das Zweiersystem, große Zahlen bis Billiarden, Zahlen in Worten und römische Zahlen. Ein Prüfungsmodus stellt gemischte Aufgaben wie in einer Klassenarbeit und gibt am Ende eine Note mit Auswertung. Rote, tabletfreundliche Oberfläche auf Karopapier mit Sternen als Belohnung. Ein Lernspiel oder Mathe-Trainer.">
+<meta name="claude:search" content="Eine Übungs-App für Mathe in Klasse 5 mit immer neuen Zufallsaufgaben. Man übt Diagramme lesen, Urliste, Strichliste, Tabelle und Säulen- oder Balkendiagramm, Potenzen, das Zweiersystem, große Zahlen bis Billiarden, Zahlen in Worten und römische Zahlen. Ein Prüfungsmodus stellt gemischte Aufgaben wie in einer Klassenarbeit und gibt am Ende eine Note mit Auswertung. Rote, tabletfreundliche Oberfläche auf Karopapier mit Sternen und Abzeichen als Belohnung. Ein Lernspiel oder Mathe-Trainer.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600&family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
@@ -46,7 +46,19 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--red2);outline-o
 .tile.mix{background:var(--red);border-color:var(--red);color:#fff}
 .tile.mix .gly,.tile.mix .sc,.tile.mix small{color:#ffe3e7}
 .tile.ex{background:var(--ink);border-color:var(--ink);color:var(--bg)}
-.tile.ex .gly{color:var(--red)}.tile.ex small,.tile.ex .sc{color:var(--line)}
+.tile.ex .gly{color:var(--red)}
+.bh{font-size:clamp(26px,3.5vw,34px);margin:40px 0 14px}.bh span{font-size:.6em;color:var(--mute)}
+.badges{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(160px,100%),1fr));gap:12px}
+.bd{background:var(--paper);border:2px solid var(--line);border-radius:20px;padding:16px 12px;display:grid;justify-items:center;align-content:start;text-align:center;gap:4px}
+.md{width:68px;height:68px;flex:none;border-radius:50%;display:grid;place-items:center;font-family:Fredoka,sans-serif;font-weight:600;font-size:21px;line-height:1;background:var(--bg);color:var(--mute);border:3px dashed var(--line);margin-bottom:6px}
+.md svg{width:34px;height:auto}
+.bd.ok .md,.toast .md{background:var(--red);color:#fff;border:3px solid #f5b700;box-shadow:0 0 0 4px var(--nobg)}
+.bd b{font-size:16px;line-height:1.2}.bd:not(.ok) b{color:var(--mute)}
+.bd small{font-size:13px;color:var(--mute);line-height:1.3}
+.pr{width:100%;height:8px;background:var(--bg);border-radius:9px;overflow:hidden;margin-top:6px}.pr i{display:block;height:100%;background:var(--red)}
+.toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 22px 10px 10px;border-radius:999px;display:flex;gap:14px;align-items:center;font-weight:800;z-index:9;max-width:calc(100% - 32px);box-shadow:0 10px 30px rgba(0,0,0,.25);animation:pop .4s}
+.toast .md{width:52px;height:52px;margin:0;font-size:17px}.toast small{display:block;font-weight:700;opacity:.75}
+@keyframes pop{from{transform:translate(-50%,30px);opacity:0}}.tile.ex small,.tile.ex .sc{color:var(--line)}
 </style>
 <main id="home" class="wrap">
 <div class="tiles">
@@ -60,6 +72,8 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--red2);outline-o
 <button type="button" class="tile mix" data-m="mix"><span class="gly">? ? ?</span><b>Gemischt</b><small>Aufgaben aus allen Themen durcheinander</small><span class="sc"><span class="star">★</span> <span data-s="mix">0</span></span></button>
 <button type="button" class="tile ex" data-m="exam"><span class="gly">Note 1</span><b>Prüfung</b><small>Wie eine Klassenarbeit: ein Versuch pro Aufgabe, am Ende gibt es eine Note</small><span class="sc"><span class="star">★</span> <span data-s="exam">0</span></span></button>
 </div>
+<h2 class="bh">Abzeichen <span id="bcount"></span></h2>
+<div class="badges" id="badges"></div>
 </main>
 
 <style>
@@ -149,6 +163,7 @@ mark{background:var(--red);color:#fff;border-radius:6px;padding:0 4px}
 <div class="card"><div id="q"></div><div id="fb" class="fb" hidden></div><div class="acts"><button type="button" id="go" class="pri">Prüfen</button></div></div>
 </main>
 
+<div id="toast" class="toast" hidden></div>
 <script>
 {
 const $=s=>document.querySelector(s);
@@ -368,10 +383,42 @@ const stopT=()=>{clearInterval(tmr);tmr=null};
 const startT=()=>{stopT();tmr=setInterval(()=>{if(ex?.phase==='run')$('#streak').textContent='Zeit '+mmss(Math.round((Date.now()-ex.t0)/1000))},1000)};
 const loadH=()=>{try{return JSON.parse(localStorage.getItem('mathe5-pruefungen')||'[]')||[]}catch(e){return []}};
 const saveH=h=>{try{localStorage.setItem('mathe5-pruefungen',JSON.stringify(h))}catch(e){}};
+let stats={};try{stats=JSON.parse(localStorage.getItem('mathe5-stats')||'{}')||{}}catch(e){stats={}}
+const saveS=()=>{try{localStorage.setItem('mathe5-stats',JSON.stringify(stats))}catch(e){}};
+const BARS='<svg viewBox="0 0 40 30" aria-hidden="true"><rect x="2" y="14" width="8" height="16" fill="currentColor"/><rect x="16" y="4" width="8" height="26" fill="currentColor"/><rect x="30" y="18" width="8" height="12" fill="currentColor"/></svg>';
+const TALLY='<svg viewBox="0 0 40 30" aria-hidden="true" stroke="currentColor" stroke-width="3.5" stroke-linecap="round"><line x1="8" y1="3" x2="8" y2="27"/><line x1="16" y1="3" x2="16" y2="27"/><line x1="24" y1="3" x2="24" y2="27"/><line x1="32" y1="3" x2="32" y2="27"/><line x1="3" y1="24" x2="37" y2="7"/></svg>';
+const ex1=f=>loadH().some(f)?1:0;
+const BADGES=[
+{id:'s1',g:'★',n:'Erster Stern',d:'Den ersten Stern verdient',c:()=>total(),z:1},
+{id:'s50',g:'50',n:'Sternsammler',d:'50 Sterne gesammelt',c:()=>total(),z:50},
+{id:'s200',g:'200',n:'Sternen-Profi',d:'200 Sterne gesammelt',c:()=>total(),z:200},
+{id:'s500',g:'500',n:'Sternen-König',d:'500 Sterne gesammelt',c:()=>total(),z:500},
+{id:'dia',g:BARS,n:'Diagramm-Detektiv',d:'25 Diagramme richtig gelesen',c:()=>st.dia||0,z:25},
+{id:'url',g:TALLY,n:'Zeichen-Meister',d:'5 Diagramme selbst gezeichnet',c:()=>Math.floor((st.url||0)/3),z:5},
+{id:'pot',g:'<span>2<sup style="font-size:.6em">5</sup></span>',n:'Potenz-Power',d:'25 Potenz-Aufgaben richtig',c:()=>st.pot||0,z:25},
+{id:'bin',g:'1011',n:'Binär-Profi',d:'25 Aufgaben im Zweiersystem richtig',c:()=>st.bin||0,z:25},
+{id:'big',g:'Mrd',n:'Zahlen-Riese',d:'25 Aufgaben mit großen Zahlen richtig',c:()=>st.big||0,z:25},
+{id:'wor',g:'Aa',n:'Wortkünstler',d:'25 Zahlen in Worten richtig',c:()=>st.wor||0,z:25},
+{id:'rom',g:'XXV',n:'Römer-Profi',d:'25 römische Zahlen richtig',c:()=>st.rom||0,z:25},
+{id:'all',g:'7/7',n:'Allrounder',d:'In allen 7 Themen mindestens 5 Sterne',c:()=>['dia','url','pot','bin','big','wor','rom'].filter(m=>(st[m]||0)>=5).length,z:7},
+{id:'r10',g:'10×',n:'Serie 10',d:'10 Aufgaben hintereinander richtig',c:()=>stats.best||0,z:10},
+{id:'r25',g:'25×',n:'Serie 25',d:'25 Aufgaben hintereinander richtig',c:()=>stats.best||0,z:25},
+{id:'e1',g:'1.',n:'Erste Prüfung',d:'Eine Prüfung geschrieben',c:()=>loadH().length,z:1},
+{id:'e4',g:'4',n:'Bestanden',d:'Eine Prüfung mit Note 4 oder besser',c:()=>ex1(r=>+r.note<=4),z:1},
+{id:'e2',g:'2',n:'Richtig gut',d:'Eine Prüfung mit Note 2 oder besser',c:()=>ex1(r=>+r.note<=2),z:1},
+{id:'eone',g:'1',n:'Einser-Kandidat',d:'Eine Prüfung mit Note 1',c:()=>ex1(r=>r.note==='1'),z:1},
+{id:'e20',g:'20/20',n:'Fehlerfrei',d:'Eine Prüfung mit 20 Aufgaben ohne Fehler',c:()=>ex1(r=>r.n===20&&r.k===20),z:1}
+];
+const earned=()=>BADGES.filter(b=>b.c()>=b.z).map(b=>b.id);
+if(!Array.isArray(stats.seen)){stats.seen=earned();saveS()}
+let tt=null;
+const toast=b=>{const t=$('#toast');t.innerHTML=`<span class="md">${b.g}</span><span>Neues Abzeichen: ${b.n}<small>${b.d}</small></span>`;t.hidden=false;t.style.animation='none';void t.offsetWidth;t.style.animation='';clearTimeout(tt);tt=setTimeout(()=>t.hidden=true,4000)};
+const checkNew=()=>{const nw=earned().filter(id=>!stats.seen.includes(id));if(!nw.length)return;stats.seen=stats.seen.concat(nw);saveS();toast(BADGES.find(b=>b.id===nw[nw.length-1]))};
+const renderB=()=>{const e=earned();$('#bcount').textContent=`${e.length} von ${BADGES.length}`;$('#badges').innerHTML=BADGES.map(b=>{const c=Math.min(b.c(),b.z),ok=c>=b.z;return `<div class="bd${ok?' ok':''}"><span class="md">${b.g}</span><b>${b.n}</b><small>${b.d}</small>${ok||b.z===1?'':`<span class="pr"><i style="width:${c/b.z*100}%"></i></span><small>${c} von ${b.z}</small>`}</div>`}).join('')};
 const grade=p=>p>=92?['1','sehr gut']:p>=81?['2','gut']:p>=67?['3','befriedigend']:p>=50?['4','ausreichend']:p>=30?['5','mangelhaft']:['6','ungenügend'];
 const go=$('#go'),fb=$('#fb'),q=$('#q');
-const upd=()=>{$('#totn').textContent=total();document.querySelectorAll('[data-s]').forEach(e=>e.textContent=st[e.dataset.s]||0);if(cur)$('#mstars').textContent=st[cur]||0;if(cur!=='exam')$('#streak').textContent=streak>=2?`Serie: ${streak}`:''};
-const award=k=>{st[cur]=(st[cur]||0)+k;save();upd()};
+const upd=()=>{renderB();$('#totn').textContent=total();document.querySelectorAll('[data-s]').forEach(e=>e.textContent=st[e.dataset.s]||0);if(cur)$('#mstars').textContent=st[cur]||0;if(cur!=='exam')$('#streak').textContent=streak>=2?`Serie: ${streak}`:''};
+const award=k=>{st[cur]=(st[cur]||0)+k;if(cur!=='exam'&&streak>(stats.best||0)){stats.best=streak;saveS()}save();upd();checkNew()};
 const lock=()=>q.querySelectorAll('input,button').forEach(e=>e.disabled=true);
 const finish=(msg,k)=>{done=true;streak++;award(k);fb.className='fb ok';fb.innerHTML=msg;fb.hidden=false;go.hidden=false;go.textContent='Nächste Aufgabe';go.focus({preventScroll:true})};
 function next(){
@@ -407,7 +454,7 @@ function exGo(){
 function exResult(){
   stopT();const n=ex.n,k=ex.res.filter(r=>r.ok).length,p=Math.round(k/n*100),t=Math.round((Date.now()-ex.t0)/1000),[note,nw]=grade(p);ex.phase='done';
   const d=new Date(),h=loadH();h.unshift({d:`${d.getDate()}.${d.getMonth()+1}.${d.getFullYear()}`,n,k,note,t});saveH(h.slice(0,20));
-  if(k)award(k);
+  if(k)award(k);else{upd();checkNew()}
   const by=['dia','pot','bin','big','wor','rom'].map(m=>{const rs=ex.res.filter(r=>r.m===m);return {m,a:rs.length,k:rs.filter(r=>r.ok).length}}).filter(x=>x.a);
   const wrong=ex.res.map((r,i)=>({...r,i})).filter(r=>!r.ok);
   $('#ptitle').textContent='Prüfung · Ergebnis';$('#streak').textContent='Zeit '+mmss(t);fb.hidden=true;go.textContent='Neue Prüfung';
