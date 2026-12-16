@@ -169,10 +169,15 @@ mark{background:var(--red);color:#fff;border-radius:6px;padding:0 4px}
 .tp{display:grid;grid-template-columns:minmax(0,10em) minmax(0,1fr) 4.5em;gap:10px;align-items:center;margin:6px 0;font-weight:700;font-size:15px}
 .tp .tr{background:var(--bg);border-radius:999px;height:14px;overflow:hidden}.tp .tr i{display:block;height:100%;background:var(--red)}
 .card h3{font-family:Fredoka,sans-serif;font-weight:600;font-size:22px;margin:26px 0 10px}
+.qtop{display:flex;align-items:center;gap:14px;margin:0 0 14px;font-weight:800}
+.pg{flex:1;height:12px;background:var(--paper);border:2px solid var(--line);border-radius:999px;overflow:hidden}.pg i{display:block;height:100%;width:0;background:var(--red);transition:width .3s}
+#qn{font:600 20px Fredoka,sans-serif;white-space:nowrap}
+.score{font:600 64px/1 Fredoka,sans-serif;color:var(--red);margin:6px 0}
 .wd{font-size:clamp(20px,3vw,26px);font-weight:800;hyphens:auto;overflow-wrap:anywhere;background:var(--bg);border-radius:14px;padding:12px 16px;margin-bottom:16px}
 </style>
 <main id="play" class="wrap" hidden>
 <div class="bar"><button type="button" id="back" class="ghost">‹ Übersicht</button><h2 id="ptitle">Üben</h2><div class="stat"><span id="streak"></span><span><span class="star">★</span> <b id="mstars">0</b></span></div></div>
+<div class="qtop" id="qtop" hidden><div class="pg"><i id="pgI"></i></div><span id="qn"></span></div>
 <div class="card"><div id="q"></div><div id="fb" class="fb" hidden></div><div class="acts"><button type="button" id="go" class="pri">Prüfen</button></div></div>
 </main>
 
@@ -351,7 +356,7 @@ big(){
       check:()=>{const v=val('a');if(!v)return null;return {ok:norm(v)===a.toString(),sol:dots(a)}}}}
   if(t===2){const m=pick([12,98,102,45,307,7,250,61]),ks=shuf([3,4,5,6,7,8,9,10,11,12]).slice(0,4),ns=ks.map(k=>BigInt(m)*10n**BigInt(k)),sorted=ns.slice().sort((a,b)=>a<b?-1:1);let ord=[];
     return {html:`<p class="kind">Ordnen</p><p class="qq">Tippe die Zahlen der Größe nach an – die <b>kleinste zuerst</b>.</p><div class="ord">${ns.map((x,i)=>`<button type="button" class="ob" data-i="${i}"><i hidden></i>${dots(x)}</button>`).join('')}</div><div class="acts"><button type="button" class="ghost" id="rs">Nochmal von vorn</button></div>`,
-      mount:q=>{const bs=[...q.querySelectorAll('.ob')];const paint=()=>bs.forEach((b,i)=>{const p=ord.indexOf(i),e=b.querySelector('i');e.hidden=p<0;e.textContent=p+1;b.classList.toggle('used',p>=0)});bs.forEach((b,i)=>b.onclick=()=>{if(!ord.includes(i))ord.push(i);paint()});$('#rs').onclick=()=>{ord=[];paint()}},
+      mount:q=>{ord=[];const bs=[...q.querySelectorAll('.ob')];const paint=()=>bs.forEach((b,i)=>{const p=ord.indexOf(i),e=b.querySelector('i');e.hidden=p<0;e.textContent=p+1;b.classList.toggle('used',p>=0)});bs.forEach((b,i)=>b.onclick=()=>{if(!ord.includes(i))ord.push(i);paint()});$('#rs').onclick=()=>{ord=[];paint()}},
       check:()=>{if(ord.length<4)return null;return {ok:ord.every((i,k)=>ns[i]===sorted[k]),sol:sorted.map(dots).join(' &lt; ')}}}}
   if(t===3){const [w,k]=pick([['eine Million',6],['eine Milliarde',9],['eine Billion',12],['eine Billiarde',15],['zehn Millionen',7],['hundert Millionen',8],['zehn Milliarden',10],['hundert Billionen',14],['hunderttausend',5]]);
     return {html:`<p class="kind">Nullen zählen</p><p class="qq">Wie viele Nullen hat <b>${w}</b>?</p><div class="row">${inp('a','s')}<span>Nullen</span></div>`,
@@ -390,7 +395,7 @@ rom(){
 
 /* ---------- Ablauf ---------- */
 const NAMES={dia:'Diagramme lesen',url:'Urliste → Diagramm',pot:'Potenzen',bin:'Zweiersystem',big:'Große Zahlen',wor:'Zahlen in Worten',rom:'Römische Zahlen',mix:'Gemischt',exam:'Prüfung'};
-let cur=null,task=null,tries=0,done=false,streak=0,ex=null,tmr=null;
+let cur=null,task=null,tries=0,done=false,streak=0,ex=null,tmr=null,rd=null;
 const mmss=s=>`${Math.floor(s/60)}:${String(s%60).padStart(2,'0')}`;
 const stopT=()=>{clearInterval(tmr);tmr=null};
 const startT=()=>{stopT();tmr=setInterval(()=>{if(ex?.phase==='run')$('#streak').textContent='Zeit '+mmss(Math.round((Date.now()-ex.t0)/1000))},1000)};
@@ -439,10 +444,11 @@ function BADGES(){const T=total(),sk=(stats.streak||{}).best||0,rb=stats.best||0
   ['all','🧩','Allrounder','in allen 7 Themen mindestens 5 Sterne',['dia','url','pot','bin','big','wor','rom'].filter(m=>(st[m]||0)>=5).length,7],
   ['r10','⚡','10 am Stück','10 Aufgaben hintereinander richtig',rb,10],['r25','☄️','25 am Stück','25 Aufgaben hintereinander richtig',rb,25],
   ['st3','🔥','3 Tage Serie','3 Tage hintereinander geübt',sk,3],['st7','🔥','7 Tage Serie','eine Woche hintereinander',sk,7],['st14','🌟','14 Tage Serie','zwei Wochen hintereinander',sk,14],['st30','🏆','30 Tage Serie','einen Monat hintereinander',sk,30],
+  ['perf1','✨','Fehlerfrei-Runde','eine Runde ohne Fehler',stats.perf||0,1],['perf5','💯','Fehlerfrei-Profi','5 fehlerfreie Runden',stats.perf||0,5],
   ['d50','💪','Fleißiger Tag','50 Aufgaben an einem Tag',dmax,50],
   ['e1','📝','Erste Prüfung','eine Prüfung geschrieben',h.length,1],['e4','✅','Bestanden','Prüfung mit Note 4 oder besser',b<=4?1:0,1],
   ['e2','🎯','Gut vorbereitet','Prüfung mit Note 2 oder besser',b<=2?1:0,1],['eone','🥇','Volltreffer','Prüfung mit Note 1',b<=1?1:0,1],
-  ['e20','💯','Fehlerfrei','Prüfung mit 20 Aufgaben ohne Fehler',h.some(r=>r.n===20&&r.k===20)?1:0,1]];
+  ['e20','🏅','Fehlerfrei','Prüfung mit 20 Aufgaben ohne Fehler',h.some(r=>r.n===20&&r.k===20)?1:0,1]];
   return L.map(([id,ic,name,desc,v,goal])=>({id,ic,name,desc,v:Math.min(v,goal),goal,got:!!stats.badges[id]||v>=goal}))}
 function checkBadges(){const nw=[];for(const b of BADGES())if(b.got&&!stats.badges[b.id]){stats.badges[b.id]=today();nw.push(b)}if(nw.length)saveS();return nw}
 if(!stats.badges){stats.badges={};checkBadges()}
@@ -460,21 +466,36 @@ const go=$('#go'),fb=$('#fb'),q=$('#q');
 const upd=()=>{if(!$('#home').hidden)renderStats();$('#totn').textContent=total();document.querySelectorAll('[data-s]').forEach(e=>e.textContent=st[e.dataset.s]||0);if(cur)$('#mstars').textContent=st[cur]||0;if(cur!=='exam')$('#streak').textContent=streak>=2?`Serie: ${streak}`:''};
 const award=k=>{st[cur]=(st[cur]||0)+k;if(cur!=='exam'&&streak>(stats.best||0)){stats.best=streak;saveS()}save();upd();cele()};
 const lock=()=>q.querySelectorAll('input,button').forEach(e=>e.disabled=true);
-const finish=(msg,k)=>{done=true;streak++;act();award(k);fb.className='fb ok';fb.innerHTML=msg;fb.hidden=false;go.hidden=false;go.textContent='Nächste Aufgabe';go.focus({preventScroll:true})};
+const rec=(ok,sol)=>{if(!rd||rd.phase!=='run')return;rd.res.push({m:rd.m,ok,task,sol,frage:ok?'':[...q.querySelectorAll('.qq,.big,.wd')].map(e=>e.innerHTML).join(' '),dein:ok?'':myAns()})};
+const nextLabel=()=>rd&&rd.i+1>=rd.n?'Zum Ergebnis':'Nächste Aufgabe';
+function roundEnd(){
+  const n=rd.n,k=rd.res.filter(r=>r.ok).length,wrong=rd.res.map((r,i)=>({...r,i})).filter(r=>!r.ok);rd.phase='end';
+  $('#pgI').style.width='100%';$('#qn').textContent=`${n} / ${n}`;
+  if(k===n&&n>=3){stats.perf=(stats.perf||0)+1;saveS()}
+  fb.hidden=true;go.hidden=false;go.textContent='Neue Runde';
+  q.innerHTML=`<div style="text-align:center"><p class="kind">${rd.list?'Fehler-Runde':'Runde'} geschafft!</p><div class="score">${k} / ${n}</div><p class="qq">${k===n?'Alles richtig – super!':k>=n*.7?'Gut gemacht!':'Weiter üben, das wird!'}</p></div>`+
+   (wrong.length?`<h3>Das war falsch</h3><div class="scroll"><table class="tab"><thead><tr><th>Nr.</th><th>Aufgabe</th><th>Deine Antwort</th><th>Richtig</th></tr></thead><tbody>${wrong.map(r=>`<tr><td>${r.i+1}</td><td>${cur==='mix'?`<small style="color:var(--mute)">${NAMES[r.m]}</small><br>`:''}${r.frage}</td><td>${r.dein}</td><td>${r.sol}</td></tr>`).join('')}</tbody></table></div><div class="acts"><button type="button" class="ghost" id="again">Fehler nochmal üben</button></div>`:'');
+  const a=$('#again');if(a)a.onclick=()=>{newRound(wrong.map(r=>({m:r.m,task:r.task})));window.scrollTo(0,0)};
+  cele();
+}
+const finish=(msg,k)=>{done=true;streak++;act();rec(true);award(k);fb.className='fb ok';fb.innerHTML=msg;fb.hidden=false;go.hidden=false;go.textContent=nextLabel();go.focus({preventScroll:true})};
+const prog=(i,n)=>{$('#qtop').hidden=false;$('#qn').textContent=`${i} / ${n}`;$('#pgI').style.width=`${(i-1)/n*100}%`};
+function newRound(list){rd={n:list?list.length:(cur==='url'?3:10),i:0,res:[],list,phase:'run'};next()}
 function next(){
-  const run=ex?.phase==='run',m=run?ex.seq[ex.i]:cur==='mix'?pick(['dia','pot','bin','big','wor','rom']):cur;
+  const run=ex?.phase==='run';let m,t=null;
+  if(run)m=ex.seq[ex.i];else if(rd?.list){({m,task:t}=rd.list[rd.i])}else m=cur==='mix'?pick(['dia','pot','bin','big','wor','rom']):cur;
   if(cur==='mix')$('#ptitle').textContent='Gemischt · '+NAMES[m];
-  if(run)$('#ptitle').textContent=`Prüfung · Aufgabe ${ex.i+1} von ${ex.n}`;
-  task=G[m]();tries=0;done=false;fb.hidden=true;q.innerHTML=task.html;
+  if(run){$('#ptitle').textContent='Prüfung';prog(ex.i+1,ex.n)}else if(rd){rd.m=m;prog(rd.i+1,rd.n)}
+  task=t||G[m]();tries=0;done=false;fb.hidden=true;q.innerHTML=task.html;
   if(task.multi){go.hidden=true;task.mount(q,finish)}
   else{go.hidden=false;go.textContent=run?(ex.i+1<ex.n?'Weiter':'Prüfung abgeben'):'Prüfen';task.mount?.(q);
     q.querySelectorAll('.ch').forEach(b=>b.onclick=()=>{q.querySelectorAll('.ch').forEach(x=>x.classList.remove('sel'));b.classList.add('sel')});
     const f=q.querySelector('input:not([inputmode=none])');if(f)f.focus({preventScroll:true})}
   upd();
 }
-function open(m){cur=m;streak=0;$('#home').hidden=true;$('#play').hidden=false;$('#ptitle').textContent=NAMES[m];$('#streak').textContent='';m==='exam'?exIntro():next();window.scrollTo(0,0)}
+function open(m){cur=m;streak=0;rd=null;$('#qtop').hidden=true;$('#home').hidden=true;$('#play').hidden=false;$('#ptitle').textContent=NAMES[m];$('#streak').textContent='';m==='exam'?exIntro():newRound();window.scrollTo(0,0)}
 function exIntro(){
-  ex={phase:'intro'};stopT();$('#ptitle').textContent='Prüfung';$('#streak').textContent='';fb.hidden=true;go.hidden=false;go.textContent='Prüfung starten';
+  ex={phase:'intro'};stopT();$('#qtop').hidden=true;$('#ptitle').textContent='Prüfung';$('#streak').textContent='';fb.hidden=true;go.hidden=false;go.textContent='Prüfung starten';
   const h=loadH();
   q.innerHTML=`<p class="kind">Prüfungsmodus</p><p class="qq">Gemischte Aufgaben aus allen Themen, wie in einer Klassenarbeit. Jede Aufgabe hat nur einen Versuch, und ob sie richtig war, siehst du erst am Ende. Dann gibt es eine Note und eine Auswertung.</p><p class="qq" style="margin-bottom:10px">Wie viele Aufgaben?</p>${mc([{v:10,t:'10 Aufgaben'},{v:20,t:'20 Aufgaben'}])}<p class="hint">Urliste → Diagramm kommt in der Prüfung nicht vor, weil man das am besten im Heft zeichnet.</p>`+
    (h.length?`<h3>Letzte Prüfungen</h3><div class="scroll"><table class="tab"><thead><tr><th>Datum</th><th>Richtig</th><th>Note</th><th>Zeit</th></tr></thead><tbody>${h.slice(0,5).map(r=>`<tr><td>${r.d}</td><td>${r.k} von ${r.n}</td><td>${r.note}</td><td>${mmss(r.t)}</td></tr>`).join('')}</tbody></table></div>`:'');
@@ -498,7 +519,7 @@ function exResult(){
   if(k)award(k);else{upd();cele()}
   const by=['dia','pot','bin','big','wor','rom'].map(m=>{const rs=ex.res.filter(r=>r.m===m);return {m,a:rs.length,k:rs.filter(r=>r.ok).length}}).filter(x=>x.a);
   const wrong=ex.res.map((r,i)=>({...r,i})).filter(r=>!r.ok);
-  $('#ptitle').textContent='Prüfung · Ergebnis';$('#streak').textContent='Zeit '+mmss(t);fb.hidden=true;go.textContent='Neue Prüfung';
+  $('#pgI').style.width='100%';$('#ptitle').textContent='Prüfung · Ergebnis';$('#streak').textContent='Zeit '+mmss(t);fb.hidden=true;go.textContent='Neue Prüfung';
   q.innerHTML=`<p class="kind">Ergebnis</p><p class="big">Note ${note} <span style="font-size:.5em;color:var(--mute)">${nw}</span></p><p class="qq">${k} von ${n} Aufgaben richtig (${p} %) · Zeit ${mmss(t)} · <span class="star">★</span> +${k}</p>`+
    `<h3>Nach Themen</h3>${by.map(x=>`<div class="tp"><span>${NAMES[x.m]}</span><span class="tr"><i style="width:${x.k/x.a*100}%"></i></span><span>${x.k} von ${x.a}</span></div>`).join('')}`+
    (wrong.length?`<h3>Das war falsch</h3><div class="scroll"><table class="tab"><thead><tr><th>Nr.</th><th>Aufgabe</th><th>Deine Antwort</th><th>Richtig</th></tr></thead><tbody>${wrong.map(r=>`<tr><td>${r.i+1}</td><td><small style="color:var(--mute)">${NAMES[r.m]}</small><br>${r.frage}</td><td>${r.dein}</td><td>${r.sol}</td></tr>`).join('')}</tbody></table></div>`:'<h3>Alles richtig – super!</h3>')+
@@ -506,18 +527,19 @@ function exResult(){
 }
 go.onclick=()=>{
   if(cur==='exam'){exGo();return}
-  if(done){next();window.scrollTo(0,0);return}
+  if(rd?.phase==='end'){newRound();window.scrollTo(0,0);return}
+  if(done){rd.i++;rd.i>=rd.n?roundEnd():next();window.scrollTo(0,0);return}
   const r=task.check(q);fb.hidden=false;
   if(r===null){fb.className='fb no';fb.innerHTML='Bitte gib zuerst eine Antwort ein.';return}
-  if(r.ok){done=true;streak++;act();fb.className='fb ok';fb.innerHTML=`<b>Richtig!</b> <span class="star">★</span> +1${streak>0&&streak%5===0?` · Super, ${streak} richtig hintereinander!`:''}`;award(1);lock()}
+  if(r.ok){done=true;streak++;act();fb.className='fb ok';fb.innerHTML=`<b>Richtig!</b> <span class="star">★</span> +1${streak>0&&streak%5===0?` · Super, ${streak} richtig hintereinander!`:''}`;rec(true);award(1);lock()}
   else if(tries===0){tries=1;fb.className='fb no';fb.innerHTML='<b>Noch nicht ganz.</b> Schau nochmal genau hin und versuch es noch einmal.'}
-  else{done=true;streak=0;act();fb.className='fb no';fb.innerHTML=`<b>Leider falsch.</b> Richtig ist: ${r.sol}`;lock();upd();cele()}
-  go.textContent=done?'Nächste Aufgabe':'Prüfen';
+  else{done=true;streak=0;act();rec(false,r.sol);fb.className='fb no';fb.innerHTML=`<b>Leider falsch.</b> Richtig ist: ${r.sol}`;lock();upd();cele()}
+  go.textContent=done?nextLabel():'Prüfen';
 };
-$('#back').onclick=()=>{stopT();ex=null;cur=null;$('#play').hidden=true;$('#home').hidden=false;upd();window.scrollTo(0,0)};
+$('#back').onclick=()=>{stopT();ex=null;rd=null;cur=null;$('#play').hidden=true;$('#home').hidden=false;upd();window.scrollTo(0,0)};
 $('#bBack').onclick=()=>{$('#bview').hidden=true;$('#home').hidden=false;upd();window.scrollTo(0,0)};
 document.querySelectorAll('.tile').forEach(t=>t.onclick=()=>open(t.dataset.m));
-document.addEventListener('keydown',e=>{if(e.key!=='Enter'||$('#play').hidden||e.target.tagName==='BUTTON')return;const b=task?.multi&&!done?q.querySelector('.pri'):go;if(b&&!b.hidden){e.preventDefault();b.click()}});
+document.addEventListener('keydown',e=>{if(e.key!=='Enter'||$('#play').hidden||e.target.tagName==='BUTTON')return;const b=task?.multi&&!done&&rd?.phase!=='end'?q.querySelector('.pri'):go;if(b&&!b.hidden){e.preventDefault();b.click()}});
 upd();
 if('serviceWorker' in navigator&&/github\.io$/.test(location.hostname)){try{navigator.serviceWorker.register('sw.js').catch(()=>{})}catch(e){}}
 }

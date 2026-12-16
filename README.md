@@ -16,7 +16,7 @@
 - Gemischt
 - **Prüfung**: 10 oder 20 gemischte Aufgaben, ein Versuch pro Aufgabe, am Ende Note, Auswertung nach Themen und Liste der Fehler
 
-Für jede richtige Antwort gibt es einen Stern. Wie in der Englisch-App gibt es außerdem eine Tage-Serie mit Streak-Freeze und 24 Abzeichen (Sterne, Themen, Aufgaben am Stück, Tage-Serie, fleißiger Tag, Prüfungsnoten) mit Konfetti und Ton, wenn ein neues dazukommt. Alles wird nur im Browser des jeweiligen Geräts gespeichert.
+Geübt wird in Runden zu 10 Aufgaben (Urliste: 3) mit Fortschrittsbalken und Zähler. Am Ende einer Runde gibt es das Ergebnis, die Liste der Fehler und „Fehler nochmal üben“. Für jede richtige Antwort gibt es einen Stern. Wie in der Englisch-App gibt es außerdem eine Tage-Serie mit Streak-Freeze und 26 Abzeichen (Sterne, fehlerfreie Runden, Themen, Aufgaben am Stück, Tage-Serie, fleißiger Tag, Prüfungsnoten) mit Konfetti und Ton, wenn ein neues dazukommt. Alles wird nur im Browser des jeweiligen Geräts gespeichert.
 
 ## Als App auf dem Tablet
 
