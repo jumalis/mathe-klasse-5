@@ -39,7 +39,7 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--red2);outline-o
 .tot{background:rgba(255,255,255,.18);border-radius:999px;padding:10px 20px;font-weight:800;font-size:19px}
 .top .star{color:#ffd84d}
 </style>
-<header class="top"><div class="in"><div><h1>Mathe-Training</h1><p>Klasse 5 · jedes Mal neue Aufgaben</p></div><div class="tot"><span class="star">★</span> <b id="totn">0</b> Sterne</div></div></header>
+<header class="top"><div class="in"><div><h1>Mathe-Training</h1><p>Klasse 5 · jedes Mal neue Aufgaben</p></div><div class="tot"><span class="star">★</span> <b id="totn">0</b> <span id="totl">Sterne</span></div></div></header>
 
 <style>
 .wrap{max-width:1000px;margin:auto;padding:26px max(4vw,16px) 56px}
@@ -169,6 +169,7 @@ mark{background:var(--red);color:#fff;border-radius:6px;padding:0 4px}
 .tp{display:grid;grid-template-columns:minmax(0,10em) minmax(0,1fr) 4.5em;gap:10px;align-items:center;margin:6px 0;font-weight:700;font-size:15px}
 .tp .tr{background:var(--bg);border-radius:999px;height:14px;overflow:hidden}.tp .tr i{display:block;height:100%;background:var(--red)}
 .card h3{font-family:Fredoka,sans-serif;font-weight:600;font-size:22px;margin:26px 0 10px}
+.qtop[hidden]{display:none}
 .qtop{display:flex;align-items:center;gap:14px;margin:0 0 14px;font-weight:800}
 .pg{flex:1;height:12px;background:var(--paper);border:2px solid var(--line);border-radius:999px;overflow:hidden}.pg i{display:block;height:100%;width:0;background:var(--red);transition:width .3s}
 #qn{font:600 20px Fredoka,sans-serif;white-space:nowrap}
@@ -271,7 +272,7 @@ dia(){
   else if(typ<=2){const v=typ===1?Math.max(...vals):Math.min(...vals);q=typ===1?'Was wurde am häufigsten gewählt?':'Was wurde am seltensten gewählt?';ans=cats[vals.indexOf(v)];isMc=true}
   else if(typ===3){const a=vals[i]>vals[j]?i:j,b=a===i?j:i;q=`Wie viele Kinder mehr haben <b>${cats[a]}</b> gewählt als <b>${cats[b]}</b>?`;ans=vals[a]-vals[b]}
   else if(typ===4){q='Wie viele Kinder wurden insgesamt befragt?';ans=vals.reduce((a,b)=>a+b,0)}
-  else{q=`Wie viele Kinder haben <b>${cats[i]}</b> oder <b>${cats[j]}</b> gewählt? Rechne zusammen.`;ans=vals[i]+vals[j]}
+  else{q=`Wie viele Kinder haben <b>${cats[i]}</b> oder <b>${cats[j]}</b> gewählt?${NH()?'':' Rechne zusammen.'}`;ans=vals[i]+vals[j]}
   return {html:`<p class="kind">${hor?'Balkendiagramm':'Säulendiagramm'}</p><div class="fig">${chart(th,cats,vals,hor)}</div><p class="qq">${q}</p>${isMc?mc(cats.map(c=>({v:c,t:c}))):`<div class="row">${inp('a')}<span>Kinder</span></div>`}`,
     check:el=>{const v=isMc?mcVal(el):val('a');if(!v)return null;return {ok:isMc?v===ans:norm(v)===String(ans),sol:isMc?ans:`${ans} Kinder`}}};
 },
@@ -330,10 +331,10 @@ pot(){
 bin(){
   const t=rnd(0,4);
   if(t<=1){const n=rnd(3,Math.random()<.7?63:127),b=n.toString(2),pl=[...b].map((_,i)=>2**(b.length-1-i));
-    return {html:`<p class="kind">Zweiersystem → unsere Zahlen</p><p class="qq">Übersetze in unsere Zahlen:</p><p class="big">(${b})<sub>2</sub></p><div class="scroll"><table class="pv"><tr>${pl.map(p=>`<th>${p}</th>`).join('')}</tr><tr>${[...b].map(d=>`<td>${d}</td>`).join('')}</tr></table></div><div class="row">${inp('a')}</div>`,
+    return {html:`<p class="kind">Zweiersystem → unsere Zahlen</p><p class="qq">Übersetze in unsere Zahlen:</p><p class="big">(${b})<sub>2</sub></p>${NH()?'':`<div class="scroll"><table class="pv"><tr>${pl.map(p=>`<th>${p}</th>`).join('')}</tr><tr>${[...b].map(d=>`<td>${d}</td>`).join('')}</tr></table></div>`}<div class="row">${inp('a')}</div>`,
       check:()=>{const v=val('a');if(!v)return null;return {ok:norm(v)===String(n),sol:`${pl.filter((p,i)=>b[i]==='1').join(' + ')} = ${n}`}}}}
   if(t<=3){const n=rnd(3,Math.random()<.7?63:127),pl=n>63?[64,32,16,8,4,2,1]:[32,16,8,4,2,1];
-    return {html:`<p class="kind">Unsere Zahlen → Zweiersystem</p><p class="qq">Übersetze <span class="big">${n}</span> ins Zweiersystem. Tippe die Stellen an, bis die Zahl stimmt.</p><div class="bits">${pl.map(p=>`<div class="bit"><span>${p}</span><button type="button" class="bt" aria-label="Stelle ${p}">0</button></div>`).join('')}</div><p class="res">(<span id="bs">${'0'.repeat(pl.length)}</span>)<sub>2</sub></p>`,
+    return {html:`<p class="kind">Unsere Zahlen → Zweiersystem</p><p class="qq">Übersetze <span class="big">${n}</span> ins Zweiersystem. Tippe die Stellen an, bis die Zahl stimmt.</p><div class="bits">${pl.map(p=>`<div class="bit"><span>${NH()?'&nbsp;':p}</span><button type="button" class="bt" aria-label="Stelle ${p}">0</button></div>`).join('')}</div><p class="res">(<span id="bs">${'0'.repeat(pl.length)}</span>)<sub>2</sub></p>`,
       mount:q=>{const bs=[...q.querySelectorAll('.bt')];bs.forEach(b=>b.onclick=()=>{b.classList.toggle('on');b.textContent=b.classList.contains('on')?'1':'0';$('#bs').textContent=bs.map(x=>x.textContent).join('')})},
       check:q=>{const v=parseInt([...q.querySelectorAll('.bt')].map(b=>b.textContent).join(''),2);if(!v)return null;return {ok:v===n,sol:`(${n.toString(2)})<sub>2</sub>, denn ${pl.filter(p=>n&p).join(' + ')} = ${n}`}}}}
   if(Math.random()<.5){const n=rnd(2,40);
@@ -380,7 +381,7 @@ wor(){
 rom(){
   const t=rnd(0,4),kp='<div class="kp">'+['I','V','X','L','C','D','M'].map(k=>`<button type="button" data-k="${k}">${k}</button>`).join('')+'<button type="button" data-k="<" aria-label="Löschen">⌫</button></div>';
   if(t<=1){const n=rn();
-    return {html:`<p class="kind">Römisch → arabisch</p><p class="qq">Welche Zahl ist das?</p><p class="big">${rom(n)}</p><div class="row">${inp('a')}</div><p class="hint">I = 1 · V = 5 · X = 10 · L = 50 · C = 100 · D = 500 · M = 1000</p>`,
+    return {html:`<p class="kind">Römisch → arabisch</p><p class="qq">Welche Zahl ist das?</p><p class="big">${rom(n)}</p><div class="row">${inp('a')}</div>${NH()?'':'<p class="hint">I = 1 · V = 5 · X = 10 · L = 50 · C = 100 · D = 500 · M = 1000</p>'}`,
       check:()=>{const v=val('a');if(!v)return null;return {ok:norm(v)===String(n),sol:`${rom(n)} = ${n}`}}}}
   if(t<=3){const n=rn();
     return {html:`<p class="kind">Arabisch → römisch</p><p class="qq">Schreibe in römischen Zahlen:</p><p class="big">${n}</p><input id="a" class="n rm" inputmode="none" autocomplete="off" autocapitalize="characters" spellcheck="false">${kp}`,
@@ -463,7 +464,7 @@ function renderBadges(){const bs=BADGES(),got=bs.filter(b=>b.got).length;$('#bSu
   $('#home').hidden=true;$('#bview').hidden=false;window.scrollTo(0,0)}
 const grade=p=>p>=92?['1','sehr gut']:p>=81?['2','gut']:p>=67?['3','befriedigend']:p>=50?['4','ausreichend']:p>=30?['5','mangelhaft']:['6','ungenügend'];
 const go=$('#go'),fb=$('#fb'),q=$('#q');
-const upd=()=>{if(!$('#home').hidden)renderStats();$('#totn').textContent=total();document.querySelectorAll('[data-s]').forEach(e=>e.textContent=st[e.dataset.s]||0);if(cur)$('#mstars').textContent=st[cur]||0;if(cur!=='exam')$('#streak').textContent=streak>=2?`Serie: ${streak}`:''};
+const upd=()=>{$('#totl').textContent=total()===1?'Stern':'Sterne';if(!$('#home').hidden)renderStats();$('#totn').textContent=total();document.querySelectorAll('[data-s]').forEach(e=>e.textContent=st[e.dataset.s]||0);if(cur)$('#mstars').textContent=st[cur]||0;if(cur!=='exam')$('#streak').textContent=streak>=2?`Serie: ${streak}`:''};
 const award=k=>{st[cur]=(st[cur]||0)+k;if(cur!=='exam'&&streak>(stats.best||0)){stats.best=streak;saveS()}save();upd();cele()};
 const lock=()=>q.querySelectorAll('input,button').forEach(e=>e.disabled=true);
 const rec=(ok,sol)=>{if(!rd||rd.phase!=='run')return;rd.res.push({m:rd.m,ok,task,sol,frage:ok?'':[...q.querySelectorAll('.qq,.big,.wd')].map(e=>e.innerHTML).join(' '),dein:ok?'':myAns()})};
@@ -479,6 +480,7 @@ function roundEnd(){
   cele();
 }
 const finish=(msg,k)=>{done=true;streak++;act();rec(true);award(k);fb.className='fb ok';fb.innerHTML=msg;fb.hidden=false;go.hidden=false;go.textContent=nextLabel();go.focus({preventScroll:true})};
+const NH=()=>ex?.phase==='run';
 const prog=(i,n)=>{$('#qtop').hidden=false;$('#qn').textContent=`${i} / ${n}`;$('#pgI').style.width=`${(i-1)/n*100}%`};
 function newRound(list){rd={n:list?list.length:(cur==='url'?3:10),i:0,res:[],list,phase:'run'};next()}
 function next(){
@@ -498,7 +500,8 @@ function exIntro(){
   ex={phase:'intro'};stopT();$('#qtop').hidden=true;$('#ptitle').textContent='Prüfung';$('#streak').textContent='';fb.hidden=true;go.hidden=false;go.textContent='Prüfung starten';
   const h=loadH();
   q.innerHTML=`<p class="kind">Prüfungsmodus</p><p class="qq">Gemischte Aufgaben aus allen Themen, wie in einer Klassenarbeit. Jede Aufgabe hat nur einen Versuch, und ob sie richtig war, siehst du erst am Ende. Dann gibt es eine Note und eine Auswertung.</p><p class="qq" style="margin-bottom:10px">Wie viele Aufgaben?</p>${mc([{v:10,t:'10 Aufgaben'},{v:20,t:'20 Aufgaben'}])}<p class="hint">Urliste → Diagramm kommt in der Prüfung nicht vor, weil man das am besten im Heft zeichnet.</p>`+
-   (h.length?`<h3>Letzte Prüfungen</h3><div class="scroll"><table class="tab"><thead><tr><th>Datum</th><th>Richtig</th><th>Note</th><th>Zeit</th></tr></thead><tbody>${h.slice(0,5).map(r=>`<tr><td>${r.d}</td><td>${r.k} von ${r.n}</td><td>${r.note}</td><td>${mmss(r.t)}</td></tr>`).join('')}</tbody></table></div>`:'');
+   (h.length?`<h3>Gespeicherte Prüfungen</h3><div class="scroll"><table class="tab"><thead><tr><th>Datum</th><th>Richtig</th><th>Note</th><th>Zeit</th><th></th></tr></thead><tbody>${h.map((r,i)=>`<tr><td>${r.d}</td><td>${r.k} von ${r.n}</td><td><b>${r.note}</b></td><td>${mmss(r.t)}</td><td><button type="button" class="ghost hv" data-i="${i}">Ansehen</button></td></tr>`).join('')}</tbody></table></div>${h.length>1?`<p class="hint">Durchschnitt: Note ${(h.reduce((a,r)=>a+(+r.note),0)/h.length).toFixed(1).replace('.',',')} · beste Note: ${Math.min(...h.map(r=>+r.note))}</p>`:''}`:'');
+  q.querySelectorAll('.hv').forEach(b=>b.onclick=()=>{ex={phase:'view'};exView(loadH()[+b.dataset.i],false);window.scrollTo(0,0)});
   const cs=q.querySelectorAll('.ch');cs.forEach(b=>b.onclick=()=>{cs.forEach(x=>x.classList.remove('sel'));b.classList.add('sel')});cs[0].classList.add('sel');
 }
 const myAns=()=>{const pb=q.querySelector('#pb');if(pb)return pw(pb.value||'?',q.querySelector('#pe').value||'?');const bs=q.querySelector('#bs');if(bs)return `(${bs.textContent})<sub>2</sub>`;
@@ -512,18 +515,24 @@ function exGo(){
     act();ex.res.push({m:ex.seq[ex.i],ok:r.ok,sol:r.sol,frage,dein:myAns()});ex.i++;ex.i<ex.n?next():exResult();window.scrollTo(0,0);return}
   exIntro();window.scrollTo(0,0);
 }
+function exView(e,fresh){
+  const p=Math.round(e.k/e.n*100),nw=grade(p)[1];
+  $('#qtop').hidden=!fresh;if(fresh)$('#pgI').style.width='100%';
+  $('#ptitle').textContent=fresh?'Prüfung · Ergebnis':'Prüfung vom '+e.d;$('#streak').textContent='Zeit '+mmss(e.t);fb.hidden=true;go.hidden=false;go.textContent=fresh?'Neue Prüfung':'‹ Zurück zur Liste';
+  q.innerHTML=`<p class="kind">${fresh?'Ergebnis':'Gespeichertes Ergebnis · '+e.d}</p><p class="big">Note ${e.note} <span style="font-size:.5em;color:var(--mute)">${nw}</span></p><p class="qq">${e.k} von ${e.n} Aufgaben richtig (${p} %) · Zeit ${mmss(e.t)}${fresh?` · <span class="star">★</span> +${e.k}`:''}</p>`+
+   (e.by?`<h3>Nach Themen</h3>${e.by.map(x=>`<div class="tp"><span>${NAMES[x.m]}</span><span class="tr"><i style="width:${x.k/x.a*100}%"></i></span><span>${x.k} von ${x.a}</span></div>`).join('')}`:'')+
+   (!e.wrong?'<p class="hint">Für diese ältere Prüfung sind keine Einzelheiten gespeichert.</p>':e.wrong.length?`<h3>Das war falsch</h3><div class="scroll"><table class="tab"><thead><tr><th>Nr.</th><th>Aufgabe</th><th>Deine Antwort</th><th>Richtig</th></tr></thead><tbody>${e.wrong.map(r=>`<tr><td>${r.i+1}</td><td><small style="color:var(--mute)">${NAMES[r.m]}</small><br>${r.frage}</td><td>${r.dein}</td><td>${r.sol}</td></tr>`).join('')}</tbody></table></div>`:'<h3>Alles richtig – super!</h3>')+
+   '<p class="hint">Die Notengrenzen sind ein Richtwert (ab 92 % eine 1, ab 81 % eine 2, ab 67 % eine 3, ab 50 % eine 4, ab 30 % eine 5). Jede Schule rechnet etwas anders.</p>';
+}
 function exResult(){
-  stopT();const n=ex.n,k=ex.res.filter(r=>r.ok).length,p=Math.round(k/n*100),t=Math.round((Date.now()-ex.t0)/1000),[note,nw]=grade(p);ex.phase='done';
-  const d=new Date(),h=loadH();h.unshift({d:`${d.getDate()}.${d.getMonth()+1}.${d.getFullYear()}`,n,k,note,t});saveH(h.slice(0,20));
+  stopT();const n=ex.n,k=ex.res.filter(r=>r.ok).length,p=Math.round(k/n*100),t=Math.round((Date.now()-ex.t0)/1000),[note]=grade(p);ex.phase='done';
+  const by=['dia','pot','bin','big','wor','rom'].map(m=>{const rs=ex.res.filter(r=>r.m===m);return {m,a:rs.length,k:rs.filter(r=>r.ok).length}}).filter(x=>x.a);
+  const wrong=ex.res.map((r,i)=>({i,m:r.m,frage:r.frage,dein:r.dein,sol:r.sol,ok:r.ok})).filter(r=>!r.ok).map(({ok,...r})=>r);
+  const d=new Date(),e={d:`${d.getDate()}.${d.getMonth()+1}.${d.getFullYear()}`,n,k,note,t,by,wrong};
+  const h=loadH();h.unshift(e);saveH(h.slice(0,50));
   if(+note<=2)giveFreeze(`Prüfung mit Note ${note}`);
   if(k)award(k);else{upd();cele()}
-  const by=['dia','pot','bin','big','wor','rom'].map(m=>{const rs=ex.res.filter(r=>r.m===m);return {m,a:rs.length,k:rs.filter(r=>r.ok).length}}).filter(x=>x.a);
-  const wrong=ex.res.map((r,i)=>({...r,i})).filter(r=>!r.ok);
-  $('#pgI').style.width='100%';$('#ptitle').textContent='Prüfung · Ergebnis';$('#streak').textContent='Zeit '+mmss(t);fb.hidden=true;go.textContent='Neue Prüfung';
-  q.innerHTML=`<p class="kind">Ergebnis</p><p class="big">Note ${note} <span style="font-size:.5em;color:var(--mute)">${nw}</span></p><p class="qq">${k} von ${n} Aufgaben richtig (${p} %) · Zeit ${mmss(t)} · <span class="star">★</span> +${k}</p>`+
-   `<h3>Nach Themen</h3>${by.map(x=>`<div class="tp"><span>${NAMES[x.m]}</span><span class="tr"><i style="width:${x.k/x.a*100}%"></i></span><span>${x.k} von ${x.a}</span></div>`).join('')}`+
-   (wrong.length?`<h3>Das war falsch</h3><div class="scroll"><table class="tab"><thead><tr><th>Nr.</th><th>Aufgabe</th><th>Deine Antwort</th><th>Richtig</th></tr></thead><tbody>${wrong.map(r=>`<tr><td>${r.i+1}</td><td><small style="color:var(--mute)">${NAMES[r.m]}</small><br>${r.frage}</td><td>${r.dein}</td><td>${r.sol}</td></tr>`).join('')}</tbody></table></div>`:'<h3>Alles richtig – super!</h3>')+
-   '<p class="hint">Die Notengrenzen sind ein Richtwert (ab 92 % eine 1, ab 81 % eine 2, ab 67 % eine 3, ab 50 % eine 4, ab 30 % eine 5). Jede Schule rechnet etwas anders.</p>';
+  exView(e,true);
 }
 go.onclick=()=>{
   if(cur==='exam'){exGo();return}
